@@ -4,8 +4,8 @@
   "configurePresets": [
     {
       "name": "relwithdebinfo",
-      "displayName": "RelWithDebInfo (Qt6, Ninja)",
-      "generator": "Ninja",
+      "displayName": "RelWithDebInfo (Qt6, Makefiles)",
+      "generator": "Unix Makefiles",
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
