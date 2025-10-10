@@ -1031,4 +1031,10 @@ CMakeFiles/monarch.dir/src/main_window.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QHeaderView \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qheaderview.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QStatusBar \
-  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qstatusbar.h
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qstatusbar.h \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QMenu \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmenu.h \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QMessageBox \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmessagebox.h \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qdialog.h \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qdialogbuttonbox.h

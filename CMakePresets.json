@@ -1,0 +1,19 @@
+{
+  "version": 5,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21 },
+  "configurePresets": [
+    {
+      "name": "relwithdebinfo",
+      "displayName": "RelWithDebInfo (Qt6, Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_PREFIX_PATH": "/opt/homebrew/opt/qt"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "build", "configurePreset": "relwithdebinfo", "jobs": 8 }
+  ]
+}

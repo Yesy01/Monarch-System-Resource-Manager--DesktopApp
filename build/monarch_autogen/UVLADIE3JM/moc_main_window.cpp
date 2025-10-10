@@ -46,7 +46,10 @@ template <> constexpr inline auto MainWindow::qt_create_metaobjectdata<qt_meta_t
         "m",
         "onProcessesReady",
         "QList<ProcessInfo>",
-        "list"
+        "list",
+        "onTableContextMenu",
+        "pos",
+        "onTerminateSelected"
     };
 
     QtMocHelpers::UintData qt_methods {
@@ -58,6 +61,12 @@ template <> constexpr inline auto MainWindow::qt_create_metaobjectdata<qt_meta_t
         QtMocHelpers::SlotData<void(const QVector<ProcessInfo> &)>(5, 2, QMC::AccessPrivate, QMetaType::Void, {{
             { 0x80000000 | 6, 7 },
         }}),
+        // Slot 'onTableContextMenu'
+        QtMocHelpers::SlotData<void(const QPoint &)>(8, 2, QMC::AccessPrivate, QMetaType::Void, {{
+            { QMetaType::QPoint, 9 },
+        }}),
+        // Slot 'onTerminateSelected'
+        QtMocHelpers::SlotData<void()>(10, 2, QMC::AccessPrivate, QMetaType::Void),
     };
     QtMocHelpers::UintData qt_properties {
     };
@@ -83,6 +92,8 @@ void MainWindow::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
         switch (_id) {
         case 0: _t->onMetricsReady((*reinterpret_cast< std::add_pointer_t<SystemMetrics>>(_a[1]))); break;
         case 1: _t->onProcessesReady((*reinterpret_cast< std::add_pointer_t<QList<ProcessInfo>>>(_a[1]))); break;
+        case 2: _t->onTableContextMenu((*reinterpret_cast< std::add_pointer_t<QPoint>>(_a[1]))); break;
+        case 3: _t->onTerminateSelected(); break;
         default: ;
         }
     }
@@ -107,14 +118,14 @@ int MainWindow::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 2)
+        if (_id < 4)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 2;
+        _id -= 4;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 2)
+        if (_id < 4)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 2;
+        _id -= 4;
     }
     return _id;
 }

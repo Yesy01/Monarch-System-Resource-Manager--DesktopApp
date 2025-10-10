@@ -47,7 +47,8 @@ template <> constexpr inline auto Collector::qt_create_metaobjectdata<qt_meta_ta
         "processesReady",
         "QList<ProcessInfo>",
         "list",
-        "tick"
+        "tick",
+        "onEscalateKill"
     };
 
     QtMocHelpers::UintData qt_methods {
@@ -61,6 +62,8 @@ template <> constexpr inline auto Collector::qt_create_metaobjectdata<qt_meta_ta
         }}),
         // Slot 'tick'
         QtMocHelpers::SlotData<void()>(8, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'onEscalateKill'
+        QtMocHelpers::SlotData<void()>(9, 2, QMC::AccessPrivate, QMetaType::Void),
     };
     QtMocHelpers::UintData qt_properties {
     };
@@ -87,6 +90,7 @@ void Collector::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, v
         case 0: _t->metricsReady((*reinterpret_cast< std::add_pointer_t<SystemMetrics>>(_a[1]))); break;
         case 1: _t->processesReady((*reinterpret_cast< std::add_pointer_t<QList<ProcessInfo>>>(_a[1]))); break;
         case 2: _t->tick(); break;
+        case 3: _t->onEscalateKill(); break;
         default: ;
         }
     }
@@ -117,14 +121,14 @@ int Collector::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 3)
+        if (_id < 4)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 3;
+        _id -= 4;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 3)
+        if (_id < 4)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 3;
+        _id -= 4;
     }
     return _id;
 }
