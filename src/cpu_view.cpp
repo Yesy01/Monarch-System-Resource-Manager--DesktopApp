@@ -1,0 +1,29 @@
+#include "cpu_view.h"
+#include <QVBoxLayout>
+
+CpuView::CpuView(QWidget* parent) : QWidget(parent) {
+    series_ = new QtCharts::QLineSeries(this);
+    chart_  = new QtCharts::QChart();
+    chart_->legend()->hide();
+    chart_->addSeries(series_);
+
+    xAxis_ = new QtCharts::QValueAxis(); xAxis_->setTickCount(6);
+    yAxis_ = new QtCharts::QValueAxis(); yAxis_->setRange(0, 100);
+    chart_->addAxis(xAxis_, Qt::AlignBottom);
+    chart_->addAxis(yAxis_, Qt::AlignLeft);
+    series_->attachAxis(xAxis_);
+    series_->attachAxis(yAxis_);
+    xAxis_->setRange(0, maxPoints_);
+
+    auto *v = new QVBoxLayout(this);
+    v->setContentsMargins(0,0,0,0);
+    v->addWidget(new QtCharts::QChartView(chart_));
+}
+
+void CpuView::updateFrom(const SystemMetrics& m) {
+    series_->append(x_++, m.cpuPercent);
+    if (x_ > maxPoints_) {
+        series_->remove(0);
+        xAxis_->setRange(x_ - maxPoints_, x_);
+    }
+}

@@ -1,39 +1,33 @@
 #include "logger.h"
-#include <QFile>
-#include <QTextStream>
-#include <QCoreApplication>
-#include <QDir>
+#include <QFileInfo>
+#include <QDateTime>
 
-Logger::Logger() {
-    // Write at repo root if running from build/ (one level up)
-    QDir dir(QCoreApplication::applicationDirPath());
-    if (dir.dirName() == "build" || dir.dirName().startsWith("cmake-build")) {
-        dir.cdUp();
-    }
-    csvPath_ = dir.filePath("metrics.csv");
+Logger::Logger(const QString& path) : file_(path) {
+    const bool exists = QFileInfo::exists(path);
+    file_.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text);
+    out_.setDevice(&file_);
+    if (!exists) ensureHeader();
+    else headerWritten_ = true;
+}
+
+Logger::~Logger() {
+    out_.flush();
+    file_.close();
 }
 
 void Logger::ensureHeader() {
     if (headerWritten_) return;
-    QFile f(csvPath_);
-    if (!f.exists()) {
-        if (f.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            QTextStream ts(&f);
-            ts << "timestamp,cpu_percent,mem_used_bytes,mem_total_bytes\n";
-            f.close();
-        }
-    }
+    out_ << "timestamp,cpu_percent,mem_used_bytes,mem_total_bytes\n";
+    out_.flush();
     headerWritten_ = true;
 }
 
-void Logger::appendCsv(const SystemMetrics& m) {
-    ensureHeader();
-    QFile f(csvPath_);
-    if (f.open(QIODevice::Append | QIODevice::Text)) {
-        QTextStream ts(&f);
-        ts << m.timestamp.toString(Qt::ISODate) << ","
-           << m.cpuPercent << ","
-           << m.memUsed << ","
-           << m.memTotal << "\n";
-    }
+void Logger::write(double cpuPercent, quint64 memUsed, quint64 memTotal) {
+    if (!headerWritten_) ensureHeader();
+    const QString ts = QDateTime::currentDateTime().toString(Qt::ISODate);
+    out_ << ts << ','
+         << QString::number(cpuPercent, 'f', 1) << ','
+         << QString::number(memUsed) << ','
+         << QString::number(memTotal) << '\n';
+    out_.flush();
 }

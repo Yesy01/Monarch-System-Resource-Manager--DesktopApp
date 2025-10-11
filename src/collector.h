@@ -10,8 +10,8 @@ class Collector : public QObject
 public:
     explicit Collector(QObject *parent = nullptr);
     void start(int intervalMs);
-    bool terminateProcess(qint64 pid, bool force);        // <-- added
-    void terminateWithTimeout(qint64 pid, int timeoutMs); // <-- ADD
+    bool terminateProcess(qint64 pid, bool force);
+    bool processExists(qint64 pid) const;
 
 signals:
     void metricsReady(const SystemMetrics &m);
@@ -19,11 +19,9 @@ signals:
 
 private slots:
     void tick();
-    void onEscalateKill(); // <-- ADD
 
 private:
     QTimer timer_;
     PlatformAdapter adapter_;
-    Logger logger_;
-    qint64 pendingPid_{-1}; // <-- ADD
+    Logger logger_{"metrics.csv"};
 };

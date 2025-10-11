@@ -1,42 +1,50 @@
 #pragma once
 #include <QMainWindow>
 #include <QVector>
-#include "collector.h"
-#include "process_model.h"
+#include "cpu_view.h"
+#include "mem_view.h"
+#include "disk_view.h"
+#include "net_view.h"
 
 class QTabWidget;
-class QTableView;
 class QLineEdit;
 class QLabel;
+class QTableView;
 class QSortFilterProxyModel;
 
-class MainWindow : public QMainWindow {
+#include "platform_adapter.h" // for SystemMetrics, ProcessInfo
+#include "process_model.h"    // ProcessModel
+#include "perf_view.h"        // PerfView
+#include "collector.h"        // Collector
+
+class MainWindow : public QMainWindow
+{
     Q_OBJECT
 public:
-    explicit MainWindow(QWidget* parent = nullptr);
+    explicit MainWindow(QWidget *parent = nullptr);
 
 private slots:
-    void onMetricsReady(const SystemMetrics& m);
-    void onProcessesReady(const QVector<ProcessInfo>& list);
-
-    // context menu + actions
-    void onTableContextMenu(const QPoint& pos);
+    void onMetricsReady(const SystemMetrics &m);
+    void onProcessesReady(const QVector<ProcessInfo> &list);
+    void onTableContextMenu(const QPoint &pos);
     void onTerminateSelected();
 
 private:
     qint64 selectedPid() const;
 
-    Collector* collector_{};
-    QTabWidget* tabs_{};
+    QTabWidget *tabs_{};
+    QWidget *processesTab_{};
+    QLineEdit *search_{};
+    QTableView *table_{};
+    QLabel *cpuLabel_{};
+    QLabel *memLabel_{};
 
-    // Processes tab
-    QWidget* processesTab_{};
-    QLineEdit* search_{};
-    QTableView* table_{};
-    ProcessModel* model_{};
-    QSortFilterProxyModel* proxy_{};
-
-    // Status
-    QLabel* cpuLabel_{};
-    QLabel* memLabel_{};
+    ProcessModel *model_{};
+    QSortFilterProxyModel *proxy_{};
+    PerfView *perfView_{};
+    Collector *collector_{};
+    CpuView *cpuView_{};
+    MemView *memView_{};
+    DiskView *diskView_{};
+    NetView *netView_{};
 };

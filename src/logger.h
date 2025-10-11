@@ -1,13 +1,26 @@
 #pragma once
 #include <QString>
-#include "platform_adapter.h"
+#include <QFile>
+#include <QTextStream>
 
-class Logger {
+class Logger
+{
 public:
-    Logger();
-    void appendCsv(const SystemMetrics& m);
+    explicit Logger(const QString &path);
+    ~Logger();
+
+    // Write one CSV row per tick
+    void write(double cpuPercent, quint64 memUsed, quint64 memTotal);
+
 private:
-    QString csvPath_;
-    bool headerWritten_{false};
     void ensureHeader();
+
+    QFile file_;
+    QTextStream out_;
+    bool headerWritten_{false};
+
+    void write(const SystemMetrics &m)
+    {
+        write(m.cpuPercent, m.memUsed, m.memTotal);
+    }
 };

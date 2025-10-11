@@ -7,13 +7,8 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-# Let Ninja be fast (optional)
-if(NOT CMAKE_GENERATOR)
-  set(CMAKE_GENERATOR "Ninja" CACHE INTERNAL "" FORCE)
-endif()
-
-# Find Qt6 (Widgets only for now)
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
+# Find Qt 6 modules
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets Charts)
 
 # Sources
 set(SRC
@@ -23,15 +18,20 @@ set(SRC
   src/platform_adapter.h src/platform_adapter.cpp
   src/collector.h src/collector.cpp
   src/logger.h src/logger.cpp
+  src/perf_view.h src/perf_view.cpp
+  src/cpu_view.cpp src/cpu_view.h
+  src/mem_view.cpp src/mem_view.h
+  src/disk_view.cpp src/disk_view.h
+  src/net_view.cpp src/net_view.h
 )
 
 add_executable(monarch ${SRC})
-target_link_libraries(monarch PRIVATE Qt6::Core Qt6::Widgets)
+target_link_libraries(monarch PRIVATE Qt6::Core Qt6::Widgets Qt6::Charts)
+target_compile_definitions(monarch PRIVATE QT_NO_KEYWORDS)
 
-# macOS app bundle off to keep it simple for Terminal runs
+
 set_target_properties(monarch PROPERTIES MACOSX_BUNDLE FALSE)
 
-# Helpful warnings
-if (CMAKE_CXX_COMPILER_ID MATCHES "Clang|AppleClang|GNU")
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|AppleClang|GNU")
   target_compile_options(monarch PRIVATE -Wall -Wextra -Wpedantic)
 endif()
