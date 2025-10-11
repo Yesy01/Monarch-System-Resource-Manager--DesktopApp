@@ -922,7 +922,6 @@ CMakeFiles/monarch.dir/monarch_autogen/mocs_compilation.cpp.o: \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/build/monarch_autogen/UVLADIE3JM/../../../src/platform_adapter.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qvector.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatetime.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcalendar.h \
@@ -943,6 +942,9 @@ CMakeFiles/monarch.dir/monarch_autogen/mocs_compilation.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qvarlengtharray.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q23utility.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20utility.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/build/monarch_autogen/UVLADIE3JM/../../../src/logger.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QFile \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qfile.h \
@@ -1095,6 +1097,12 @@ CMakeFiles/monarch.dir/monarch_autogen/mocs_compilation.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qvalueaxis.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/build/monarch_autogen/UVLADIE3JM/moc_disk_view.cpp \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/build/monarch_autogen/UVLADIE3JM/../../../src/disk_view.h \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QLabel \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlabel.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpicture.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextdocument.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextcursor.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextformat.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/build/monarch_autogen/UVLADIE3JM/moc_main_window.cpp \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/build/monarch_autogen/UVLADIE3JM/../../../src/main_window.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QMainWindow \

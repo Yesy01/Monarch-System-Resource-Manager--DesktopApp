@@ -7,6 +7,7 @@
 *****************************************************************************/
 
 #include "../../../src/perf_view.h"
+#include <QtGui/qtextcursor.h>
 #include <QtCore/qmetatype.h>
 
 #include <QtCore/qtmochelpers.h>
@@ -38,10 +39,18 @@ template <> constexpr inline auto PerfView::qt_create_metaobjectdata<qt_meta_tag
 {
     namespace QMC = QtMocConstants;
     QtMocHelpers::StringRefStorage qt_stringData {
-        "PerfView"
+        "PerfView",
+        "onMetrics",
+        "",
+        "SystemMetrics",
+        "m"
     };
 
     QtMocHelpers::UintData qt_methods {
+        // Slot 'onMetrics'
+        QtMocHelpers::SlotData<void(const SystemMetrics &)>(1, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { 0x80000000 | 3, 4 },
+        }}),
     };
     QtMocHelpers::UintData qt_properties {
     };
@@ -63,10 +72,12 @@ Q_CONSTINIT const QMetaObject PerfView::staticMetaObject = { {
 void PerfView::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     auto *_t = static_cast<PerfView *>(_o);
-    (void)_t;
-    (void)_c;
-    (void)_id;
-    (void)_a;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        switch (_id) {
+        case 0: _t->onMetrics((*reinterpret_cast< std::add_pointer_t<SystemMetrics>>(_a[1]))); break;
+        default: ;
+        }
+    }
 }
 
 const QMetaObject *PerfView::metaObject() const
@@ -85,6 +96,18 @@ void *PerfView::qt_metacast(const char *_clname)
 int PerfView::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QWidget::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 1)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 1;
+    }
+    if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
+        if (_id < 1)
+            *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
+        _id -= 1;
+    }
     return _id;
 }
 QT_WARNING_POP

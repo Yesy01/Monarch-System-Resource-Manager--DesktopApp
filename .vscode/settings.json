@@ -2,5 +2,8 @@
   "cmake.useCMakePresets": "always",
   "cmake.configureOnOpen": true,
   "cmake.buildDirectory": "${workspaceFolder}/build",
-  "cmake.generator": "Ninja"
+  "cmake.generator": "Ninja",
+  "files.associations": {
+    "algorithm": "cpp"
+  }
 }

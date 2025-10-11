@@ -921,7 +921,6 @@ CMakeFiles/monarch.dir/src/collector.cpp.o: \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/platform_adapter.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qvector.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatetime.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcalendar.h \
@@ -942,6 +941,9 @@ CMakeFiles/monarch.dir/src/collector.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qvarlengtharray.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q23utility.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20utility.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/logger.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QFile \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qfile.h \

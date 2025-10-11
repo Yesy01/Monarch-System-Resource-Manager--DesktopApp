@@ -1047,12 +1047,18 @@ CMakeFiles/monarch.dir/src/main_window.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/QValueAxis \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qvalueaxis.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/platform_adapter.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatetime.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcalendar.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/mem_view.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/disk_view.h \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QLabel \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlabel.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpicture.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextdocument.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/net_view.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/process_model.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QAbstractTableModel \
@@ -1117,11 +1123,7 @@ CMakeFiles/monarch.dir/src/main_window.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QLineEdit \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlineedit.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextcursor.h \
-  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextdocument.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextformat.h \
-  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QLabel \
-  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlabel.h \
-  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpicture.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QSortFilterProxyModel \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qsortfilterproxymodel.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qabstractproxymodel.h \

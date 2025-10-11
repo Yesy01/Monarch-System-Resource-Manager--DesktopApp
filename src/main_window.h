@@ -40,6 +40,9 @@ private:
     QTableView *table_{};
     QLabel *cpuLabel_{};
     QLabel *memLabel_{};
+    QLabel *procCount_{};
+    QLabel *topCpu_{};
+    QLabel *topMem_{};
 
     ProcessModel *model_{};
     QSortFilterProxyModel *proxy_{};

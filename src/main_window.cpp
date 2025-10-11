@@ -20,31 +20,35 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     tabs_ = new QTabWidget(this);
     setCentralWidget(tabs_);
 
+    // --- CPU tab ---
     auto *cpuTab = new QWidget(this);
     auto *cpuLay = new QVBoxLayout(cpuTab);
     cpuView_ = new CpuView(cpuTab);
     cpuLay->addWidget(cpuView_);
     tabs_->addTab(cpuTab, "CPU");
 
+    // --- Memory tab ---
     auto *memTab = new QWidget(this);
     auto *memLay = new QVBoxLayout(memTab);
     memView_ = new MemView(memTab);
     memLay->addWidget(memView_);
     tabs_->addTab(memTab, "Memory");
 
+    // --- Disk tab ---
     auto *diskTab = new QWidget(this);
     auto *diskLay = new QVBoxLayout(diskTab);
     diskView_ = new DiskView(diskTab);
     diskLay->addWidget(diskView_);
     tabs_->addTab(diskTab, "Disk");
 
+    // --- Network tab ---
     auto *netTab = new QWidget(this);
     auto *netLay = new QVBoxLayout(netTab);
     netView_ = new NetView(netTab);
     netLay->addWidget(netView_);
     tabs_->addTab(netTab, "Network");
 
-    // --- Processes tab (default) ---
+    // --- Processes tab ---
     processesTab_ = new QWidget(this);
     auto *vbox = new QVBoxLayout(processesTab_);
     auto *hbox = new QHBoxLayout();
@@ -61,7 +65,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     proxy_->setSourceModel(model_);
     proxy_->setFilterCaseSensitivity(Qt::CaseInsensitive);
     proxy_->setFilterKeyColumn(-1);    // search all columns
-    proxy_->setSortRole(Qt::UserRole); // model should return numeric-friendly roles
+    proxy_->setSortRole(Qt::UserRole); // model returns numeric-friendly roles
 
     table_ = new QTableView(processesTab_);
     table_->setModel(proxy_);
@@ -76,20 +80,12 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 
     tabs_->addTab(processesTab_, "Processes");
 
-    // --- Performance tab (live chart; updates only when visible) ---
+    // --- Performance tab (overview) ---
     auto *perfTab = new QWidget(this);
     auto *perfLayout = new QVBoxLayout(perfTab);
     perfView_ = new PerfView(perfTab);
     perfLayout->addWidget(perfView_);
     tabs_->addTab(perfTab, "Performance");
-
-    connect(tabs_, &QTabWidget::currentChanged, this, [this](int idx)
-            {
-        const bool on = (tabs_->tabText(idx) == "Performance");
-        if (perfView_) perfView_->setActive(on); });
-    // initialize active state for the first shown tab
-    if (perfView_)
-        perfView_->setActive(tabs_->tabText(tabs_->currentIndex()) == "Performance");
 
     // --- Status bar metrics + platform hint ---
     cpuLabel_ = new QLabel("CPU: -- %", this);
@@ -106,7 +102,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     statusBar()->showMessage("Generic adapter (minimal)");
 #endif
 
-    // --- Wiring search filter (escape → literal match; case-insensitive) ---
+    // --- Search filter wiring (escape → literal, case-insensitive) ---
     connect(search_, &QLineEdit::textChanged, this, [this](const QString &text)
             { proxy_->setFilterRegularExpression(
                   QRegularExpression(QRegularExpression::escape(text),
@@ -116,9 +112,12 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     collector_ = new Collector(this);
     connect(collector_, &Collector::metricsReady, this, &MainWindow::onMetricsReady);
     connect(collector_, &Collector::processesReady, this, &MainWindow::onProcessesReady);
+    // feed the overview
+    connect(collector_, &Collector::metricsReady, perfView_, &PerfView::onMetrics);
+
     collector_->start(1000);
 
-    // Default sort: by CPU% desc if your model’s CPU column is 1; adjust if different
+    // Default sort: by CPU% desc (adjust column index if needed)
     table_->sortByColumn(1, Qt::DescendingOrder);
 }
 
@@ -138,8 +137,7 @@ void MainWindow::onMetricsReady(const SystemMetrics &m)
     if (netView_)
         netView_->updateFrom(m);
 
-    if (perfView_)
-        perfView_->appendCpuPoint(m.cpuPercent);
+    // PerfView consumes metrics via its own connection; no manual append here.
 }
 
 void MainWindow::onProcessesReady(const QVector<ProcessInfo> &list)
@@ -158,7 +156,7 @@ qint64 MainWindow::selectedPid() const
     if (!srcIdx.isValid())
         return -1;
 
-    const QModelIndex pidIdx = srcIdx.sibling(srcIdx.row(), 0); // PID assumed in column 0
+    const QModelIndex pidIdx = srcIdx.sibling(srcIdx.row(), 0); // PID in column 0
     bool ok = false;
     qint64 pid = model_->data(pidIdx, Qt::UserRole).toLongLong(&ok);
     if (!ok)
@@ -187,13 +185,6 @@ void MainWindow::onTerminateSelected()
     if (ret != QMessageBox::Yes)
         return;
 
-    // Gentle first
-    Q_UNUSED(collector_->terminateProcess(pid, /*force=*/false));
-
-    // After 1.5s, escalate to SIGKILL (or taskkill /F on Windows) if still alive
-    QTimer::singleShot(1500, this, [this, pid]()
-                       {
-        if (collector_->processExists(pid)) {
-            collector_->terminateProcess(pid, /*force=*/true);
-        } });
+    // Graceful first; escalates to force after 1.5s if still alive
+    collector_->terminateWithTimeout(pid, 1500);
 }

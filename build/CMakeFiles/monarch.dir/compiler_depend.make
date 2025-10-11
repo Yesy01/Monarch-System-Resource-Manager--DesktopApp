@@ -883,6 +883,7 @@ CMakeFiles/monarch.dir/monarch_autogen/mocs_compilation.cpp.o: monarch_autogen/m
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qxyseries.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QAbstractTableModel \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QFile \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QList \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QMargins \
@@ -895,6 +896,7 @@ CMakeFiles/monarch.dir/monarch_autogen/mocs_compilation.cpp.o: monarch_autogen/m
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVariant \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q17memory.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20algorithm.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20functional.h \
@@ -1071,6 +1073,7 @@ CMakeFiles/monarch.dir/monarch_autogen/mocs_compilation.cpp.o: monarch_autogen/m
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpainterpath.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpalette.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpen.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpicture.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpixelformat.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpixmap.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpointingdevice.h \
@@ -1080,6 +1083,9 @@ CMakeFiles/monarch.dir/monarch_autogen/mocs_compilation.cpp.o: monarch_autogen/m
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qrgba64.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qscreen.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qscreen_platform.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextcursor.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextdocument.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextformat.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextoption.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtgui-config.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtguiexports.h \
@@ -1090,6 +1096,7 @@ CMakeFiles/monarch.dir/monarch_autogen/mocs_compilation.cpp.o: monarch_autogen/m
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qwindowdefs.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QGraphicsView \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QGraphicsWidget \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QLabel \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QMainWindow \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QVBoxLayout \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QWidget \
@@ -1102,6 +1109,7 @@ CMakeFiles/monarch.dir/monarch_autogen/mocs_compilation.cpp.o: monarch_autogen/m
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgraphicsview.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgraphicswidget.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgridlayout.h \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlabel.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlayout.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlayoutitem.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmainwindow.h \
@@ -1959,12 +1967,14 @@ CMakeFiles/monarch.dir/src/collector.cpp.o: /Users/yesie/Documents/Documents\ -\
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/logger.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/platform_adapter.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QFile \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QObject \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QTextStream \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q17memory.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20functional.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20iterator.h \
@@ -2931,6 +2941,7 @@ CMakeFiles/monarch.dir/src/cpu_view.cpp.o: /Users/yesie/Documents/Documents\ -\ 
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qvalueaxis.h \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qxyseries.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QList \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QMargins \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QObject \
@@ -2940,6 +2951,7 @@ CMakeFiles/monarch.dir/src/cpu_view.cpp.o: /Users/yesie/Documents/Documents\ -\ 
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVariant \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q17memory.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20functional.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20iterator.h \
@@ -3980,6 +3992,7 @@ CMakeFiles/monarch.dir/src/disk_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qvalueaxis.h \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qxyseries.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QList \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QMargins \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QObject \
@@ -3989,6 +4002,7 @@ CMakeFiles/monarch.dir/src/disk_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVariant \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q17memory.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20functional.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20iterator.h \
@@ -4132,6 +4146,7 @@ CMakeFiles/monarch.dir/src/disk_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QBrush \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QFont \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QImage \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QPainter \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QPen \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QTransform \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qaction.h \
@@ -4157,6 +4172,7 @@ CMakeFiles/monarch.dir/src/disk_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpainterpath.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpalette.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpen.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpicture.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpixelformat.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpixmap.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpointingdevice.h \
@@ -4166,6 +4182,7 @@ CMakeFiles/monarch.dir/src/disk_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qrgba64.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qscreen.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qscreen_platform.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextdocument.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextoption.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtgui-config.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtguiexports.h \
@@ -4176,6 +4193,7 @@ CMakeFiles/monarch.dir/src/disk_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qwindowdefs.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QGraphicsView \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QGraphicsWidget \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QLabel \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QVBoxLayout \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QWidget \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qabstractscrollarea.h \
@@ -4187,6 +4205,7 @@ CMakeFiles/monarch.dir/src/disk_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgraphicsview.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgraphicswidget.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgridlayout.h \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlabel.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlayout.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlayoutitem.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qscrollarea.h \
@@ -5041,12 +5060,13 @@ CMakeFiles/monarch.dir/src/logger.cpp.o: /Users/yesie/Documents/Documents\ -\ Ye
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/logger.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/platform_adapter.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QFile \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QFileInfo \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QObject \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QTextStream \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q17memory.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20functional.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20iterator.h \
@@ -5084,6 +5104,7 @@ CMakeFiles/monarch.dir/src/logger.cpp.o: /Users/yesie/Documents/Documents\ -\ Ye
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatastream.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatetime.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdebug.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qelapsedtimer.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qexceptionhandling.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qfile.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qfiledevice.h \
@@ -6050,6 +6071,7 @@ CMakeFiles/monarch.dir/src/main.cpp.o: /Users/yesie/Documents/Documents\ -\ Yesi
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qxyseries.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QAbstractTableModel \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QFile \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QList \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QMargins \
@@ -6062,6 +6084,7 @@ CMakeFiles/monarch.dir/src/main.cpp.o: /Users/yesie/Documents/Documents\ -\ Yesi
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVariant \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q17memory.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20functional.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20iterator.h \
@@ -6234,6 +6257,7 @@ CMakeFiles/monarch.dir/src/main.cpp.o: /Users/yesie/Documents/Documents\ -\ Yesi
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpainterpath.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpalette.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpen.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpicture.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpixelformat.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpixmap.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpointingdevice.h \
@@ -6243,6 +6267,7 @@ CMakeFiles/monarch.dir/src/main.cpp.o: /Users/yesie/Documents/Documents\ -\ Yesi
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qrgba64.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qscreen.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qscreen_platform.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextdocument.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextoption.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtgui-config.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtguiexports.h \
@@ -6254,6 +6279,7 @@ CMakeFiles/monarch.dir/src/main.cpp.o: /Users/yesie/Documents/Documents\ -\ Yesi
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QApplication \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QGraphicsView \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QGraphicsWidget \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QLabel \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QMainWindow \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QVBoxLayout \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QWidget \
@@ -6267,6 +6293,7 @@ CMakeFiles/monarch.dir/src/main.cpp.o: /Users/yesie/Documents/Documents\ -\ Yesi
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgraphicsview.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgraphicswidget.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgridlayout.h \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlabel.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlayout.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlayoutitem.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qmainwindow.h \
@@ -7152,6 +7179,7 @@ CMakeFiles/monarch.dir/src/main_window.cpp.o: /Users/yesie/Documents/Documents\ 
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qxyseries.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QAbstractTableModel \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QFile \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QList \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QMargins \
@@ -7166,6 +7194,7 @@ CMakeFiles/monarch.dir/src/main_window.cpp.o: /Users/yesie/Documents/Documents\ 
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVariant \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q17memory.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20functional.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20iterator.h \
@@ -8249,6 +8278,7 @@ CMakeFiles/monarch.dir/src/mem_view.cpp.o: /Users/yesie/Documents/Documents\ -\ 
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qvalueaxis.h \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qxyseries.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QList \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QMargins \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QObject \
@@ -8258,6 +8288,7 @@ CMakeFiles/monarch.dir/src/mem_view.cpp.o: /Users/yesie/Documents/Documents\ -\ 
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVariant \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q17memory.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20functional.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20iterator.h \
@@ -9298,6 +9329,7 @@ CMakeFiles/monarch.dir/src/net_view.cpp.o: /Users/yesie/Documents/Documents\ -\ 
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qvalueaxis.h \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qxyseries.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QList \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QMargins \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QObject \
@@ -9307,6 +9339,7 @@ CMakeFiles/monarch.dir/src/net_view.cpp.o: /Users/yesie/Documents/Documents\ -\ 
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVariant \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q17memory.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20functional.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20iterator.h \
@@ -9450,6 +9483,7 @@ CMakeFiles/monarch.dir/src/net_view.cpp.o: /Users/yesie/Documents/Documents\ -\ 
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QBrush \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QFont \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QImage \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QPainter \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QPen \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QTransform \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qaction.h \
@@ -9475,6 +9509,7 @@ CMakeFiles/monarch.dir/src/net_view.cpp.o: /Users/yesie/Documents/Documents\ -\ 
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpainterpath.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpalette.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpen.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpicture.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpixelformat.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpixmap.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpointingdevice.h \
@@ -9484,6 +9519,7 @@ CMakeFiles/monarch.dir/src/net_view.cpp.o: /Users/yesie/Documents/Documents\ -\ 
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qrgba64.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qscreen.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qscreen_platform.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextdocument.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextoption.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtgui-config.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtguiexports.h \
@@ -9494,6 +9530,7 @@ CMakeFiles/monarch.dir/src/net_view.cpp.o: /Users/yesie/Documents/Documents\ -\ 
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qwindowdefs.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QGraphicsView \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QGraphicsWidget \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QLabel \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QVBoxLayout \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QWidget \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qabstractscrollarea.h \
@@ -9505,6 +9542,7 @@ CMakeFiles/monarch.dir/src/net_view.cpp.o: /Users/yesie/Documents/Documents\ -\ 
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgraphicsview.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgraphicswidget.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgridlayout.h \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlabel.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlayout.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlayoutitem.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qscrollarea.h \
@@ -10325,6 +10363,7 @@ CMakeFiles/monarch.dir/src/perf_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /Library/Developer/CommandLineTools/usr/lib/clang/17/include/stddef.h \
   /Library/Developer/CommandLineTools/usr/lib/clang/17/include/stdint.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/perf_view.h \
+  /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/platform_adapter.h \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/QAbstractAxis \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/QAbstractSeries \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/QChart \
@@ -10345,13 +10384,18 @@ CMakeFiles/monarch.dir/src/perf_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qtchartsexports.h \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qvalueaxis.h \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qxyseries.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QList \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QMargins \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QObject \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QRect \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QSize \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QSizeF \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVariant \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q17memory.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20functional.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20iterator.h \
@@ -10375,6 +10419,7 @@ CMakeFiles/monarch.dir/src/perf_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qbytearrayalgorithms.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qbytearraylist.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qbytearrayview.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcalendar.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qchar.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcompare.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcompare_impl.h \
@@ -10391,6 +10436,7 @@ CMakeFiles/monarch.dir/src/perf_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcoreevent.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdarwinhelpers.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatastream.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatetime.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdeadlinetimer.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdebug.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qelapsedtimer.h \
@@ -10486,6 +10532,7 @@ CMakeFiles/monarch.dir/src/perf_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qutf8stringview.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qvariant.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qvarlengtharray.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qvector.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qversiontagging.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qxptype_traits.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qyieldcpu.h \
@@ -10518,6 +10565,7 @@ CMakeFiles/monarch.dir/src/perf_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpainterpath.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpalette.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpen.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpicture.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpixelformat.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpixmap.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpointingdevice.h \
@@ -10527,6 +10575,7 @@ CMakeFiles/monarch.dir/src/perf_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qrgba64.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qscreen.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qscreen_platform.h \
+  /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextdocument.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextoption.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtgui-config.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtguiexports.h \
@@ -10537,6 +10586,8 @@ CMakeFiles/monarch.dir/src/perf_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qwindowdefs.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QGraphicsView \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QGraphicsWidget \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QGridLayout \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QLabel \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QVBoxLayout \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QWidget \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qabstractscrollarea.h \
@@ -10548,6 +10599,7 @@ CMakeFiles/monarch.dir/src/perf_view.cpp.o: /Users/yesie/Documents/Documents\ -\
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgraphicsview.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgraphicswidget.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgridlayout.h \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlabel.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlayout.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlayoutitem.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qscrollarea.h \
@@ -11224,6 +11276,7 @@ CMakeFiles/monarch.dir/src/platform_adapter.cpp.o: /Users/yesie/Documents/Docume
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/ctype.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/errno.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/gethostuuid.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/ifaddrs.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/libkern/OSByteOrder.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/libkern/_OSByteOrder.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/libkern/arm/OSByteOrder.h \
@@ -11321,6 +11374,7 @@ CMakeFiles/monarch.dir/src/platform_adapter.cpp.o: /Users/yesie/Documents/Docume
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/mach_debug/zone_info.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/machine/_endian.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/machine/_mcontext.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/machine/_param.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/machine/_types.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/machine/endian.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/machine/limits.h \
@@ -11331,7 +11385,11 @@ CMakeFiles/monarch.dir/src/platform_adapter.cpp.o: /Users/yesie/Documents/Docume
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/malloc/_malloc_type.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/malloc/_ptrcheck.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/math.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/net/if.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/net/if_var.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/net/net_kev.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/nl_types.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/os/availability.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/pthread.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/pthread/pthread_impl.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/pthread/qos.h \
@@ -11390,6 +11448,7 @@ CMakeFiles/monarch.dir/src/platform_adapter.cpp.o: /Users/yesie/Documents/Docume
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_int64_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_int8_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_intptr_t.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_iovec_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_key_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_mach_port_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_mbstate_t.h \
@@ -11402,15 +11461,18 @@ CMakeFiles/monarch.dir/src/platform_adapter.cpp.o: /Users/yesie/Documents/Docume
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_posix_vdisable.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_rsize_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_rune_t.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_sa_family_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_seek_set.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_sigaltstack.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_sigset_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_size_t.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_socklen_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_ssize_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_suseconds_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_time_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_timespec.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_timeval.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_timeval32.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_timeval64.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_u_char.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_u_int.h \
@@ -11429,6 +11491,7 @@ CMakeFiles/monarch.dir/src/platform_adapter.cpp.o: /Users/yesie/Documents/Docume
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_wint_t.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/appleapiopts.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/constrained_ctypes.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/errno.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/event.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/lock.h \
@@ -11439,6 +11502,7 @@ CMakeFiles/monarch.dir/src/platform_adapter.cpp.o: /Users/yesie/Documents/Docume
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/resource.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/select.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/signal.h \
+  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/socket.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/stdio.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/sysctl.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/syslimits.h \
@@ -11484,12 +11548,13 @@ CMakeFiles/monarch.dir/src/platform_adapter.cpp.o: /Users/yesie/Documents/Docume
   /Library/Developer/CommandLineTools/usr/lib/clang/17/include/stdint.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/platform_adapter.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QObject \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QProcess \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QRegularExpression \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QTextStream \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q17memory.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20functional.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20iterator.h \
@@ -11527,6 +11592,7 @@ CMakeFiles/monarch.dir/src/platform_adapter.cpp.o: /Users/yesie/Documents/Docume
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatastream.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatetime.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdebug.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qelapsedtimer.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qexceptionhandling.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qflags.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qfloat16.h \
@@ -12430,9 +12496,10 @@ CMakeFiles/monarch.dir/src/process_model.cpp.o: /Users/yesie/Documents/Documents
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/process_model.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QAbstractTableModel \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QObject \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q17memory.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20functional.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20memory.h \
@@ -12470,6 +12537,7 @@ CMakeFiles/monarch.dir/src/process_model.cpp.o: /Users/yesie/Documents/Documents
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatastream.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatetime.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdebug.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qelapsedtimer.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qexceptionhandling.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qflags.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qfloat16.h \
@@ -12566,6 +12634,8 @@ CMakeFiles/monarch.dir/src/process_model.cpp.o: /Users/yesie/Documents/Documents
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/vm.h:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/sysctl.h:
+
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/socket.h:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/select.h:
 
@@ -12689,6 +12759,8 @@ CMakeFiles/monarch.dir/src/process_model.cpp.o: /Users/yesie/Documents/Documents
 
 /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/platform_adapter.cpp:
 
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QGridLayout:
+
 /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/mem_view.cpp:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/mach/processor.h:
@@ -12715,17 +12787,11 @@ CMakeFiles/monarch.dir/src/process_model.cpp.o: /Users/yesie/Documents/Documents
 
 /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QStatusBar:
 
-/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QLabel:
-
 /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QHeaderView:
 
 /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QHBoxLayout:
 
 /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qvalidator.h:
-
-/opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextdocument.h:
-
-/opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpicture.h:
 
 /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qregularexpression.h:
 
@@ -12773,17 +12839,23 @@ CMakeFiles/monarch.dir/src/process_model.cpp.o: /Users/yesie/Documents/Documents
 
 /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QMainWindow:
 
+/opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QLabel:
+
 /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QGraphicsWidget:
 
 /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qwindowdefs.h:
 
 /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtguiglobal.h:
 
+/opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qtextdocument.h:
+
 /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qscreen_platform.h:
 
 /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qrgb.h:
 
 /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpixmap.h:
+
+/opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpicture.h:
 
 /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpalette.h:
 
@@ -13011,6 +13083,8 @@ CMakeFiles/monarch.dir/src/process_model.cpp.o: /Users/yesie/Documents/Documents
 
 /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20type_traits.h:
 
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal:
+
 /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVariant:
 
 /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QTextStream:
@@ -13020,6 +13094,10 @@ CMakeFiles/monarch.dir/src/process_model.cpp.o: /Users/yesie/Documents/Documents
 /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QList:
 
 /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QFile:
+
+/opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QElapsedTimer:
+
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/constrained_ctypes.h:
 
 /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime:
 
@@ -13076,6 +13154,8 @@ monarch_autogen/UVLADIE3JM/moc_disk_view.cpp:
 /Library/Developer/CommandLineTools/usr/lib/clang/17/include/stdarg.h:
 
 /Library/Developer/CommandLineTools/usr/lib/clang/17/include/ptrcheck.h:
+
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/ifaddrs.h:
 
 /Library/Developer/CommandLineTools/usr/lib/clang/17/include/limits.h:
 
@@ -13177,6 +13257,8 @@ monarch_autogen/UVLADIE3JM/moc_disk_view.cpp:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_size_t.h:
 
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_timeval32.h:
+
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_sigset_t.h:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_sigaltstack.h:
@@ -13260,6 +13342,8 @@ monarch_autogen/UVLADIE3JM/moc_disk_view.cpp:
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/set:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/math.h:
+
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_sa_family_t.h:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/malloc/_ptrcheck.h:
 
@@ -13615,6 +13699,8 @@ monarch_autogen/UVLADIE3JM/moc_disk_view.cpp:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/is_destructible.h:
 
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/net/net_kev.h:
+
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__type_traits/is_core_convertible.h:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_clock_t.h:
@@ -13874,6 +13960,8 @@ monarch_autogen/UVLADIE3JM/moc_main_window.cpp:
 /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qscreen.h:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__numeric/reduce.h:
+
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/machine/_param.h:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__numeric/pstl.h:
 
@@ -14283,6 +14371,8 @@ monarch_autogen/UVLADIE3JM/moc_main_window.cpp:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__iterator/wrap_iter.h:
 
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_socklen_t.h:
+
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/numeric:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/formatter.h:
@@ -14362,6 +14452,8 @@ monarch_autogen/UVLADIE3JM/moc_main_window.cpp:
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__filesystem/recursive_directory_iterator.h:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__configuration/compiler.h:
+
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/sys/_types/_iovec_t.h:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__exception/operations.h:
 
@@ -14619,6 +14711,8 @@ monarch_autogen/UVLADIE3JM/moc_collector.cpp:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__algorithm/sort.h:
 
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/net/if_var.h:
+
 /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtpreprocessorsupport.h:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__ostream/basic_ostream.h:
@@ -14690,6 +14784,8 @@ monarch_autogen/UVLADIE3JM/moc_collector.cpp:
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__algorithm/remove_copy_if.h:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__atomic/aliases.h:
+
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/os/availability.h:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/_types.h:
 
@@ -14780,6 +14876,8 @@ monarch_autogen/UVLADIE3JM/moc_collector.cpp:
 /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qabstractspinbox.h:
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/width_estimation_table.h:
+
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/net/if.h:
 
 /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QFont:
 

@@ -1,54 +1,48 @@
 #pragma once
-#include <QObject>
 #include <QVector>
-#include <QString>
 #include <QDateTime>
+#include <QElapsedTimer>
+#include <QString>
+#include <QtGlobal>
 
-struct ProcessInfo
-{
-    qint64 pid{};
+struct ProcessInfo {
+    qint64  pid{};
     QString name;
-    double cpuPercent{};
+    double  cpuPercent{};
     quint64 memBytes{};
 };
 
-// metrics types
-struct NetIf
-{
-    QString name;
-    double rxKBps = 0.0, txKBps = 0.0;
-};
-struct DiskDev
-{
-    QString name;
-    double rKBps = 0.0, wKBps = 0.0;
-};
-
-struct SystemMetrics
-{
+struct SystemMetrics {
     QDateTime timestamp;
-    double cpuPercent = 0.0;
-    quint64 memUsed = 0;
-    quint64 memTotal = 0;
-    QVector<NetIf> nets;
-    QVector<DiskDev> disks;
+    double    cpuPercent{};
+    quint64   memUsed{};
+    quint64   memTotal{};
+    double    netKBps{};
+    double    diskKBps{};
 };
 
-class PlatformAdapter
-{
+class PlatformAdapter {
 public:
-    SystemMetrics pollMetrics(); // matches .cpp
-    QVector<ProcessInfo> listProcesses() const; // matches .cpp
-    bool terminateProcess(qint64 pid, bool force);
-    bool processExists(qint64 pid) const;
+    PlatformAdapter();                  // <-- declaration only
+    SystemMetrics         pollMetrics();
+    QVector<ProcessInfo>  listProcesses() const;
+    bool                  terminateProcess(qint64 pid, bool force);
+    bool                  processExists(qint64 pid) const;
+
+#if defined(Q_OS_MAC) || defined(Q_OS_LINUX)
+    struct CpuTicks {
+        quint64 user{}, sys{}, idle{}, nice{}, iowait{}, irq{}, softirq{}, steal{};
+    };
+    bool readCpuTicks(CpuTicks& out) const;
+#endif
 
 private:
-    struct CpuTicks
-    {
-        quint64 user{}, sys{}, idle{}, nice{};
-    };
-    bool readCpuTicks(CpuTicks &out) const;
+#if defined(Q_OS_MAC) || defined(Q_OS_LINUX)
+    CpuTicks prev_{};
+    bool     havePrev_ = false;
+#endif
 
-    mutable CpuTicks prev_{};
-    mutable bool havePrev_{false};
+    QElapsedTimer lastTick_;
+    quint64 prevRx_ = 0, prevTx_ = 0;
+    quint64 prevPageins_ = 0, prevPageouts_ = 0;
 };

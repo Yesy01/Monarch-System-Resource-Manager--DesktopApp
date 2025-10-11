@@ -5,6 +5,15 @@
 #include <signal.h>
 #include <errno.h>
 
+PlatformAdapter::PlatformAdapter() {
+    lastTick_.start();
+}
+
+#if defined(Q_OS_MAC) || defined(Q_OS_LINUX)
+  #include <ifaddrs.h>
+  #include <net/if.h>
+#endif
+
 #if defined(Q_OS_MAC)
   #include <sys/sysctl.h>
   #include <mach/mach_host.h>
@@ -18,7 +27,46 @@
   #include <windows.h>
 #endif
 
-// ---------------------- macOS helpers ----------------------
+// ====================== helpers (forward / defs) ======================
+namespace {
+
+// Network bytes aggregator (macOS & Linux)
+#if defined(Q_OS_MAC) || defined(Q_OS_LINUX)
+void sumIfBytes(quint64& rx, quint64& tx) {
+    rx = tx = 0;
+    ifaddrs* ifs = nullptr;
+    if (getifaddrs(&ifs) == 0) {
+        for (auto* it = ifs; it; it = it->ifa_next) {
+            if (!it->ifa_addr) continue;
+            if (!(it->ifa_flags & IFF_UP)) continue;
+            if (it->ifa_flags & IFF_LOOPBACK) continue;
+#if defined(Q_OS_MAC)
+            if (auto* data = reinterpret_cast<if_data*>(it->ifa_data)) {
+                rx += data->ifi_ibytes;
+                tx += data->ifi_obytes;
+            }
+#else
+            // On Linux, ifa_data is usually null; /sys/class/net is the robust path.
+            // For simplicity, we leave Linux RX/TX as zeros here (keeps build portable).
+            Q_UNUSED(it);
+#endif
+        }
+        freeifaddrs(ifs);
+    }
+}
+#endif
+
+#if defined(Q_OS_MAC)
+bool readVmStats(vm_statistics64_data_t& out) {
+    mach_msg_type_number_t count = HOST_VM_INFO64_COUNT;
+    return host_statistics64(mach_host_self(), HOST_VM_INFO64,
+                             reinterpret_cast<host_info64_t>(&out), &count) == KERN_SUCCESS;
+}
+#endif
+
+} // anonymous namespace
+
+// ====================== macOS CPU tick helper ======================
 #if defined(Q_OS_MAC)
 bool PlatformAdapter::readCpuTicks(CpuTicks& out) const {
     host_cpu_load_info_data_t info{};
@@ -34,7 +82,7 @@ bool PlatformAdapter::readCpuTicks(CpuTicks& out) const {
 }
 #endif
 
-// ---------------------- Linux helpers ----------------------
+// ====================== Linux CPU tick helper ======================
 #if defined(Q_OS_LINUX)
 static bool parseProcStat(PlatformAdapter::CpuTicks& t) {
     std::ifstream f("/proc/stat");
@@ -49,13 +97,13 @@ bool PlatformAdapter::readCpuTicks(CpuTicks& out) const {
 }
 #endif
 
-// ---------------------- pollMetrics (all platforms) ----------------------
+// ====================== pollMetrics (all platforms) ======================
 SystemMetrics PlatformAdapter::pollMetrics() {
     SystemMetrics m{};
     m.timestamp = QDateTime::currentDateTime();
 
 #if defined(Q_OS_MAC)
-    // CPU via host tick deltas
+    // ---- CPU (tick deltas)
     CpuTicks cur{};
     if (readCpuTicks(cur)) {
         double cpuPct = 0.0;
@@ -71,11 +119,11 @@ SystemMetrics PlatformAdapter::pollMetrics() {
         prev_ = cur; havePrev_ = true;
         m.cpuPercent = qBound(0.0, cpuPct, 100.0);
     }
-    // Memory totals/used
+
+    // ---- Memory
     uint64_t memsize = 0; size_t len = sizeof(memsize);
     sysctlbyname("hw.memsize", &memsize, &len, nullptr, 0);
     m.memTotal = memsize;
-
     mach_msg_type_number_t count = HOST_VM_INFO64_COUNT;
     vm_statistics64_data_t vmstat{};
     host_statistics64(mach_host_self(), HOST_VM_INFO64, (host_info64_t)&vmstat, &count);
@@ -87,7 +135,7 @@ SystemMetrics PlatformAdapter::pollMetrics() {
     m.memUsed = usedBytes;
 
 #elif defined(Q_OS_LINUX)
-    // CPU via /proc/stat deltas
+    // ---- CPU
     CpuTicks cur{};
     if (readCpuTicks(cur)) {
         double cpuPct = 0.0;
@@ -103,13 +151,14 @@ SystemMetrics PlatformAdapter::pollMetrics() {
         prev_ = cur; havePrev_ = true;
         m.cpuPercent = qBound(0.0, cpuPct, 100.0);
     }
-    // Memory via /proc/meminfo
+
+    // ---- Memory
     std::ifstream mf("/proc/meminfo");
     quint64 memTotalKB=0, memAvailKB=0;
     if (mf.is_open()) {
         std::string key; quint64 val; std::string kb;
         while (mf >> key >> val >> kb) {
-            if (key == "MemTotal:") memTotalKB = val;
+            if (key == "MemTotal:")      memTotalKB = val;
             else if (key == "MemAvailable:") memAvailKB = val;
         }
     }
@@ -117,7 +166,7 @@ SystemMetrics PlatformAdapter::pollMetrics() {
     m.memUsed  = (memAvailKB>0 && memTotalKB>0) ? (m.memTotal - memAvailKB*1024ULL) : 0;
 
 #elif defined(Q_OS_WIN)
-    // CPU via PowerShell (1-second sample)
+    // ---- CPU (1s sample)
     {
         QProcess p; 
         p.start("powershell", {"-NoProfile","-Command",
@@ -127,7 +176,7 @@ SystemMetrics PlatformAdapter::pollMetrics() {
         bool ok=false; double v = out.toDouble(&ok);
         m.cpuPercent = ok ? qBound(0.0, v, 100.0) : 0.0;
     }
-    // Memory via CIM
+    // ---- Memory
     {
         QProcess p;
         p.start("powershell", {"-NoProfile","-Command",
@@ -148,14 +197,54 @@ SystemMetrics PlatformAdapter::pollMetrics() {
 #else
     m.cpuPercent = 0.0; m.memUsed = 0; m.memTotal = 0;
 #endif
+
+    // ---- Common timing for rate calculations
+    if (!lastTick_.isValid()) lastTick_.start();
+    const double secs = std::max<qint64>(1, lastTick_.restart()) / 1000.0;
+
+    // ---- Network KB/s (macOS path implemented; Linux path left 0 to keep simple/portable)
+#if defined(Q_OS_MAC)
+    {
+        quint64 rx=0, tx=0; sumIfBytes(rx, tx);
+        double netKBps = ((rx - prevRx_) + (tx - prevTx_)) / secs / 1024.0;
+        prevRx_ = rx; prevTx_ = tx;
+        if (netKBps < 0) netKBps = 0;
+        m.netKBps = netKBps;
+    }
+#elif defined(Q_OS_LINUX)
+    m.netKBps = 0.0; // TODO: read from /sys/class/net/*/statistics/{rx,tx}_bytes
+#else
+    m.netKBps = 0.0;
+#endif
+
+    // ---- Disk KB/s proxy via VM pageins/out (macOS only here)
+#if defined(Q_OS_MAC)
+    {
+        vm_statistics64_data_t vm{};
+        if (readVmStats(vm)) {
+            static const double pageSizeKB = static_cast<double>(vm_page_size) / 1024.0;
+            quint64 pins  = vm.pageins;
+            quint64 pouts = vm.pageouts;
+            double diskKBps = ((pins - prevPageins_) + (pouts - prevPageouts_)) * pageSizeKB / secs;
+            prevPageins_  = pins;
+            prevPageouts_ = pouts;
+            if (diskKBps < 0) diskKBps = 0;
+            m.diskKBps = diskKBps;
+        } else {
+            m.diskKBps = 0.0;
+        }
+    }
+#else
+    m.diskKBps = 0.0;
+#endif
+
     return m;
 }
 
-// ---------------------- listProcesses ----------------------
+// ====================== listProcesses ======================
 QVector<ProcessInfo> PlatformAdapter::listProcesses() const {
     QVector<ProcessInfo> out;
 #if defined(Q_OS_MAC) || defined(Q_OS_LINUX)
-    // Use ps for both macOS and Linux
     QProcess ps;
     ps.start("/bin/ps", {"-axo", "pid,pcpu,rss,comm"});
     if (!ps.waitForFinished(1500)) return out;
@@ -176,7 +265,6 @@ QVector<ProcessInfo> PlatformAdapter::listProcesses() const {
         }
     }
 #elif defined(Q_OS_WIN)
-    // Use PowerShell Get-Process; CPU column is seconds since start (not %). We'll set cpuPercent=0.0 for now.
     QProcess p;
     p.start("powershell", {"-NoProfile","-Command",
         "Get-Process | Select-Object Id,ProcessName,WS | Format-Table -HideTableHeaders"});
@@ -185,23 +273,21 @@ QVector<ProcessInfo> PlatformAdapter::listProcesses() const {
     while (!ts.atEnd()) {
         const QString line = ts.readLine().trimmed();
         if (line.isEmpty()) continue;
-        // The output has columns with spaces; split by whitespace and rejoin tail as name.
         QStringList parts = line.split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
         if (parts.size() < 3) continue;
         bool okPid=false, okWs=false;
         qint64 pid = parts[0].toLongLong(&okPid);
-        // Name might be words; WS is the last column
         quint64 ws = parts.last().toULongLong(&okWs);
         QString name = parts.mid(1, parts.size()-2).join(" ");
         if (okPid && okWs) {
-            out.push_back(ProcessInfo{pid, name, 0.0, ws}); // cpuPercent placeholder
+            out.push_back(ProcessInfo{pid, name, 0.0, ws});
         }
     }
 #endif
     return out;
 }
 
-// ---------------------- termination / existence ----------------------
+// ====================== termination / existence ======================
 bool PlatformAdapter::terminateProcess(qint64 pid, bool force) {
 #if defined(Q_OS_MAC) || defined(Q_OS_LINUX)
     int sig = force ? SIGKILL : SIGTERM;

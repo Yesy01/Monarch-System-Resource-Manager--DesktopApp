@@ -44,10 +44,10 @@ cmake_force:
 SHELL = /bin/sh
 
 # The CMake executable.
-CMAKE_COMMAND = /opt/homebrew/bin/cmake
+CMAKE_COMMAND = /opt/homebrew/Cellar/cmake/4.1.2/bin/cmake
 
 # The command to remove a file.
-RM = /opt/homebrew/bin/cmake -E rm -f
+RM = /opt/homebrew/Cellar/cmake/4.1.2/bin/cmake -E rm -f
 
 # Escaping for special characters.
 EQUALS = =
@@ -72,8 +72,8 @@ monarch_autogen/timestamp: /opt/homebrew/opt/qt/share/qt/libexec/moc
 monarch_autogen/timestamp: /opt/homebrew/opt/qt/share/qt/libexec/uic
 monarch_autogen/timestamp: CMakeFiles/monarch_autogen.dir/compiler_depend.ts
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir="/Users/yesie/Documents/Documents - Yesirat’s MacBook Air/repos/DPCS/monarch/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Automatic MOC and UIC for target monarch"
-	/opt/homebrew/bin/cmake -E cmake_autogen "/Users/yesie/Documents/Documents - Yesirat’s MacBook Air/repos/DPCS/monarch/build/CMakeFiles/monarch_autogen.dir/AutogenInfo.json" RelWithDebInfo
-	/opt/homebrew/bin/cmake -E touch "/Users/yesie/Documents/Documents - Yesirat’s MacBook Air/repos/DPCS/monarch/build/monarch_autogen/timestamp"
+	/opt/homebrew/Cellar/cmake/4.1.2/bin/cmake -E cmake_autogen "/Users/yesie/Documents/Documents - Yesirat’s MacBook Air/repos/DPCS/monarch/build/CMakeFiles/monarch_autogen.dir/AutogenInfo.json" RelWithDebInfo
+	/opt/homebrew/Cellar/cmake/4.1.2/bin/cmake -E touch "/Users/yesie/Documents/Documents - Yesirat’s MacBook Air/repos/DPCS/monarch/build/monarch_autogen/timestamp"
 
 CMakeFiles/monarch_autogen.dir/codegen:
 .PHONY : CMakeFiles/monarch_autogen.dir/codegen
