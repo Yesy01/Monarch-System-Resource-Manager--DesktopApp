@@ -929,4 +929,11 @@ CMakeFiles/monarch.dir/src/process_model.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q23utility.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20utility.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qvector.h
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qvector.h \
+  /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/platform_adapter.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QObject \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatetime.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcalendar.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qlocale.h

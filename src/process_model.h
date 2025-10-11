@@ -1,13 +1,9 @@
 #pragma once
 #include <QAbstractTableModel>
 #include <QVector>
+#include "platform_adapter.h"  
 
-struct ProcessInfo {
-    qint64 pid{};
-    QString name;
-    double cpuPercent{};       // 0..100
-    quint64 memoryBytes{};     // RSS bytes
-};
+
 
 class ProcessModel : public QAbstractTableModel {
     Q_OBJECT

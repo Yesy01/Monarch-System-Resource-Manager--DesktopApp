@@ -1,5 +1,9 @@
 #pragma once
 #include <QWidget>
+#include <QVBoxLayout>
+
+// Qt Charts headers
+#include <QtCharts/QChart>
 #include <QtCharts/QChartView>
 #include <QtCharts/QLineSeries>
 #include <QtCharts/QValueAxis>
@@ -9,7 +13,7 @@ class PerfView : public QWidget {
 public:
     explicit PerfView(QWidget* parent=nullptr);
 
-public slots:
+public:
     void appendCpuPoint(double percent);
     void setActive(bool on);
 

@@ -14,7 +14,7 @@ QVariant ProcessModel::data(const QModelIndex& idx, int role) const {
         case 0: return p.pid;
         case 1: return p.name;
         case 2: return QString::number(p.cpuPercent, 'f', 1);
-        case 3: return QString::number(p.memoryBytes / (1024.0*1024.0), 'f', 1); // MiB
+        case 3: return QString::number(p.memBytes / (1024.0*1024.0), 'f', 1); // MiB
         }
     }
     if (role == Qt::TextAlignmentRole) return Qt::AlignLeft;
@@ -22,7 +22,7 @@ QVariant ProcessModel::data(const QModelIndex& idx, int role) const {
         switch (idx.column()) {
         case 0: return p.pid;
         case 2: return p.cpuPercent;
-        case 3: return static_cast<double>(p.memoryBytes);
+        case 3: return static_cast<double>(p.memBytes);
         }
     }
     return {};

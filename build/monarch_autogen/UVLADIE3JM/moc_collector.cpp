@@ -8,6 +8,7 @@
 
 #include "../../../src/collector.h"
 #include <QtCore/qmetatype.h>
+#include <QtCore/QList>
 
 #include <QtCore/qtmochelpers.h>
 
@@ -38,10 +39,31 @@ template <> constexpr inline auto Collector::qt_create_metaobjectdata<qt_meta_ta
 {
     namespace QMC = QtMocConstants;
     QtMocHelpers::StringRefStorage qt_stringData {
-        "Collector"
+        "Collector",
+        "metricsReady",
+        "",
+        "SystemMetrics",
+        "m",
+        "processesReady",
+        "QList<ProcessInfo>",
+        "list",
+        "tick",
+        "onEscalateKill"
     };
 
     QtMocHelpers::UintData qt_methods {
+        // Signal 'metricsReady'
+        QtMocHelpers::SignalData<void(const SystemMetrics &)>(1, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { 0x80000000 | 3, 4 },
+        }}),
+        // Signal 'processesReady'
+        QtMocHelpers::SignalData<void(const QVector<ProcessInfo> &)>(5, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { 0x80000000 | 6, 7 },
+        }}),
+        // Slot 'tick'
+        QtMocHelpers::SlotData<void()>(8, 2, QMC::AccessPrivate, QMetaType::Void),
+        // Slot 'onEscalateKill'
+        QtMocHelpers::SlotData<void()>(9, 2, QMC::AccessPrivate, QMetaType::Void),
     };
     QtMocHelpers::UintData qt_properties {
     };
@@ -63,10 +85,21 @@ Q_CONSTINIT const QMetaObject Collector::staticMetaObject = { {
 void Collector::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, void **_a)
 {
     auto *_t = static_cast<Collector *>(_o);
-    (void)_t;
-    (void)_c;
-    (void)_id;
-    (void)_a;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        switch (_id) {
+        case 0: _t->metricsReady((*reinterpret_cast< std::add_pointer_t<SystemMetrics>>(_a[1]))); break;
+        case 1: _t->processesReady((*reinterpret_cast< std::add_pointer_t<QList<ProcessInfo>>>(_a[1]))); break;
+        case 2: _t->tick(); break;
+        case 3: _t->onEscalateKill(); break;
+        default: ;
+        }
+    }
+    if (_c == QMetaObject::IndexOfMethod) {
+        if (QtMocHelpers::indexOfMethod<void (Collector::*)(const SystemMetrics & )>(_a, &Collector::metricsReady, 0))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (Collector::*)(const QVector<ProcessInfo> & )>(_a, &Collector::processesReady, 1))
+            return;
+    }
 }
 
 const QMetaObject *Collector::metaObject() const
@@ -85,6 +118,30 @@ void *Collector::qt_metacast(const char *_clname)
 int Collector::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 {
     _id = QObject::qt_metacall(_c, _id, _a);
+    if (_id < 0)
+        return _id;
+    if (_c == QMetaObject::InvokeMetaMethod) {
+        if (_id < 4)
+            qt_static_metacall(this, _c, _id, _a);
+        _id -= 4;
+    }
+    if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
+        if (_id < 4)
+            *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
+        _id -= 4;
+    }
     return _id;
+}
+
+// SIGNAL 0
+void Collector::metricsReady(const SystemMetrics & _t1)
+{
+    QMetaObject::activate<void>(this, &staticMetaObject, 0, nullptr, _t1);
+}
+
+// SIGNAL 1
+void Collector::processesReady(const QVector<ProcessInfo> & _t1)
+{
+    QMetaObject::activate<void>(this, &staticMetaObject, 1, nullptr, _t1);
 }
 QT_WARNING_POP

@@ -1,9 +1,10 @@
 CMakeFiles/monarch.dir/src/logger.cpp.o: \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/logger.cpp \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/logger.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qstring.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qchar.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QFile \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qfile.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qfiledevice.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qiodevice.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qglobal.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/type_traits \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__config \
@@ -681,6 +682,10 @@ CMakeFiles/monarch.dir/src/logger.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtresource.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qttranslation.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qversiontagging.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qiodevicebase.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qobject.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qobjectdefs.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qnamespace.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcompare.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qstdlibdetection.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcomparehelpers.h \
@@ -838,11 +843,14 @@ CMakeFiles/monarch.dir/src/logger.cpp.o: \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/default_searcher.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/not_fn.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__functional/perfect_forward.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtmetamacros.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qobjectdefs_impl.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qfunctionaltools_impl.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qstring.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qchar.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qstringview.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qbytearray.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qrefcount.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qnamespace.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtmetamacros.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qarraydata.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qpair.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qarraydatapointer.h \
@@ -864,15 +872,6 @@ CMakeFiles/monarch.dir/src/logger.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qstringbuilder.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qstringconverter.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qstringconverter_base.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QFile \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qfile.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qfiledevice.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qiodevice.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qiodevicebase.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qobject.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qobjectdefs.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qobjectdefs_impl.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qfunctionaltools_impl.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qlist.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qhashfunctions.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/numeric \
@@ -952,9 +951,12 @@ CMakeFiles/monarch.dir/src/logger.cpp.o: \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__filesystem/u8path.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QTextStream \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtextstream.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QFileInfo \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qfileinfo.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qshareddata.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
+  /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/platform_adapter.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QObject \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qvector.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatetime.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcalendar.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qlocale.h \
@@ -962,6 +964,7 @@ CMakeFiles/monarch.dir/src/logger.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdebug.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcontiguouscache.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qsharedpointer.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qshareddata.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qsharedpointer_impl.h \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/set \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/unordered_set \
@@ -972,5 +975,6 @@ CMakeFiles/monarch.dir/src/logger.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qvarlengtharray.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q23utility.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20utility.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtimezone.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QFileInfo \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qfileinfo.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qtimezone.h

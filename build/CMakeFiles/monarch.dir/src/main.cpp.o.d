@@ -987,23 +987,26 @@ CMakeFiles/monarch.dir/src/main.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qvector.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/cpu_view.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QWidget \
-  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/QChartView \
-  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qchartview.h \
-  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/QAbstractAxis \
-  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qabstractaxis.h \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QVBoxLayout \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qboxlayout.h \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlayout.h \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qlayoutitem.h \
+  /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgridlayout.h \
+  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/QChart \
+  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qchart.h \
+  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/QAbstractSeries \
+  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qabstractseries.h \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/QChartGlobal \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qchartglobal.h \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qtcharts-config.h \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qtchartsexports.h \
+  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/QAbstractAxis \
+  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qabstractaxis.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QPen \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpen.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QFont \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVariant \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QObject \
-  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/QAbstractSeries \
-  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qabstractseries.h \
-  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/QChart \
-  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qchart.h \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/QLegend \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qlegend.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QGraphicsWidget \
@@ -1028,6 +1031,8 @@ CMakeFiles/monarch.dir/src/main.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpainterpath.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/QBrush \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QMargins \
+  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/QChartView \
+  /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qchartview.h \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/QGraphicsView \
   /opt/homebrew/opt/qt/lib/QtWidgets.framework/Headers/qgraphicsview.h \
   /opt/homebrew/opt/qt/lib/QtGui.framework/Headers/qpainter.h \
@@ -1044,17 +1049,16 @@ CMakeFiles/monarch.dir/src/main.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/QValueAxis \
   /opt/homebrew/opt/qt/lib/QtCharts.framework/Headers/qvalueaxis.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/platform_adapter.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatetime.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qcalendar.h \
-  /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/process_model.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QAbstractTableModel \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qabstractitemmodel.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/mem_view.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/disk_view.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/net_view.h \
+  /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/process_model.h \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QAbstractTableModel \
+  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qabstractitemmodel.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/perf_view.h \
   /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/collector.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QTimer \

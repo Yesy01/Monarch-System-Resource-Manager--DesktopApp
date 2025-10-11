@@ -152,7 +152,7 @@ SystemMetrics PlatformAdapter::pollMetrics() {
 }
 
 // ---------------------- listProcesses ----------------------
-QVector<ProcessInfo> PlatformAdapter::listProcesses() {
+QVector<ProcessInfo> PlatformAdapter::listProcesses() const {
     QVector<ProcessInfo> out;
 #if defined(Q_OS_MAC) || defined(Q_OS_LINUX)
     // Use ps for both macOS and Linux

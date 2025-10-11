@@ -913,7 +913,6 @@ CMakeFiles/monarch.dir/src/platform_adapter.cpp.o: \
   /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/forward_list \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QVector \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qvector.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QtGlobal \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QString \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QDateTime \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qdatetime.h \
@@ -935,9 +934,6 @@ CMakeFiles/monarch.dir/src/platform_adapter.cpp.o: \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qvarlengtharray.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q23utility.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/q20utility.h \
-  /Users/yesie/Documents/Documents\ -\ Yesirat’s\ MacBook\ Air/repos/DPCS/monarch/src/process_model.h \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QAbstractTableModel \
-  /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qabstractitemmodel.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/QProcess \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qprocess.h \
   /opt/homebrew/opt/qt/lib/QtCore.framework/Headers/qiodevice.h \

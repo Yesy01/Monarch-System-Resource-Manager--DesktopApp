@@ -1,6 +1,7 @@
 #pragma once
 #include <QMainWindow>
 #include <QVector>
+#include <QtCore/qobjectdefs.h>
 #include "cpu_view.h"
 #include "mem_view.h"
 #include "disk_view.h"
@@ -11,6 +12,7 @@ class QLineEdit;
 class QLabel;
 class QTableView;
 class QSortFilterProxyModel;
+class QMenu;
 
 #include "platform_adapter.h" // for SystemMetrics, ProcessInfo
 #include "process_model.h"    // ProcessModel
@@ -23,7 +25,7 @@ class MainWindow : public QMainWindow
 public:
     explicit MainWindow(QWidget *parent = nullptr);
 
-private slots:
+private Q_SLOTS:
     void onMetricsReady(const SystemMetrics &m);
     void onProcessesReady(const QVector<ProcessInfo> &list);
     void onTableContextMenu(const QPoint &pos);
