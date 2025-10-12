@@ -52,4 +52,7 @@ private:
     MemView *memView_{};
     DiskView *diskView_{};
     NetView *netView_{};
+    QSortFilterProxyModel *appsProxy_{}, *bgProxy_{};
+    QTableView *appsTable_{}, *bgTable_{};
+    QLabel *aggCpuLabel_{}, *aggMemLabel_{}, *aggDiskLabel_{}, *aggNetLabel_{};
 };
