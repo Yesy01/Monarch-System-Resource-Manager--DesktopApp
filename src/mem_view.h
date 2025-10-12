@@ -1,13 +1,16 @@
 #pragma once
-#include <QWidget>
-#include <QVBoxLayout>
 
-// Qt Charts headers
-#include <QtCharts/QChart>
-#include <QtCharts/QChartView>
-#include <QtCharts/QLineSeries>
-#include <QtCharts/QValueAxis>
+#include <QWidget>
+#include <QLabel>
+#include <QTableView>
+#include <QStandardItemModel>
+
 #include "platform_adapter.h"
+
+class QChart;
+class QChartView;
+class QLineSeries;
+class QValueAxis;
 
 class MemView : public QWidget
 {
@@ -17,10 +20,14 @@ public:
     void updateFrom(const SystemMetrics &m);
 
 private:
+    QChart      *chart_{};
     QLineSeries *series_{};
-    QChart *chart_{};
-    QValueAxis *xAxis_{};
-    QValueAxis *yAxis_{};
-    int x_ = 0;
-    const int maxPoints_ = 300;
+    QValueAxis  *x_{};
+    QValueAxis  *y_{};
+    int    xval_{0};
+    const int maxPoints_{300};
+
+    QLabel             *headline_{};
+    QTableView         *table_{};
+    QStandardItemModel *model_{};
 };

@@ -1,49 +1,39 @@
 #pragma once
-#include <QAbstractTableModel>
-#include <QVector>
-#include "platform_adapter.h"
+#include <QtCore/QAbstractTableModel>
+#include <QtCore/QVector>
+#include <QtCore/QHash>
+#include "platform_adapter.h"   // for ProcessInfo
 
-class ProcessModel : public QAbstractTableModel
-{
+class ProcessModel : public QAbstractTableModel {
     Q_OBJECT
 public:
-    // Columns used by MainWindow
-    enum Col
-    {
-        Name = 0,
-        PID,
-        Cpu,
-        Mem,
-        Disk,
-        Net,
-        State,
-        COUNT
-    };
+    enum Col { Name=0, PID, Cpu, Mem, Disk, Net, State, COUNT };
+    enum Roles { SortRole = Qt::UserRole, IsAppRole = Qt::UserRole + 1 };
 
-    // Roles used by proxies/sorting
-    enum Roles
-    {
-        SortRole = Qt::UserRole,
-        IsAppRole = Qt::UserRole + 1
-    };
+    explicit ProcessModel(QObject* parent=nullptr);
 
-    explicit ProcessModel(QObject *parent = nullptr);
-
-    int rowCount(const QModelIndex &parent = {}) const override;
-
-    int columnCount(const QModelIndex &parent = {}) const override
-    {
-        Q_UNUSED(parent);
-        return static_cast<int>(COUNT);
-    }
-    QVariant data(const QModelIndex &index, int role) const override;
-    QVariant headerData(int section, Qt::Orientation, int role) const override;
-    Qt::ItemFlags flags(const QModelIndex &index) const override;
-
-// protected:
+    int rowCount(const QModelIndex& parent = {}) const override;
+    int columnCount(const QModelIndex& parent = {}) const override;
+    QVariant data(const QModelIndex& index, int role) const override;
+    QVariant headerData(int section, Qt::Orientation o, int role) const override;
+    Qt::ItemFlags flags(const QModelIndex& index) const override;
     QHash<int, QByteArray> roleNames() const override;
-    void setProcesses(const QVector<ProcessInfo> &list);
+
+    void setProcesses(const QVector<ProcessInfo>& in);
+    const QVector<ProcessInfo>& processes() const { return processes_; }
 
 private:
-    QVector<ProcessInfo> rows_;
+    static QString formatMem(quint64 bytes) {
+        return QString::number(bytes / (1024.0*1024.0), 'f', 1) + " MiB";
+    }
+    static bool isLikelyApp(const QString& name) {
+        const QString n = name.toLower();
+        // crude but effective split
+        if (n.endsWith("d")) return false; // daemons: launchservicesd, configd, etc.
+        if (n.contains("daemon") || n.contains("agent") || n.contains("helper")) return false;
+        return true;
+    }
+
+    QVector<ProcessInfo> processes_;
+    QHash<qint64, double> prevCpu_;  // for EMA smoothing
 };

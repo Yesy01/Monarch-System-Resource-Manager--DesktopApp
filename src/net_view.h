@@ -1,33 +1,36 @@
 #pragma once
+
 #include <QWidget>
 #include <QLabel>
+#include <QTableView>
+#include <QStandardItemModel>
 
-#include <QtCharts/QChartView>
-#include <QtCharts/QChart>
-#include <QtCharts/QLineSeries>
-#include <QtCharts/QValueAxis>
+#include "platform_adapter.h"
 
-#ifdef QT_CHARTS_NAMESPACE
-using namespace QT_CHARTS_NAMESPACE;
-#endif
+class QChart;
+class QChartView;
+class QLineSeries;
+class QValueAxis;
 
-#include "platform_adapter.h" // SystemMetrics
-
-class NetView : public QWidget {
+class NetView : public QWidget
+{
     Q_OBJECT
 public:
-    explicit NetView(QWidget* parent = nullptr);
-    void updateFrom(const SystemMetrics& m);
+    explicit NetView(QWidget *parent = nullptr);
+    void updateFrom(const SystemMetrics &m);
 
 private:
-    QChart*      chart_{};
-    QChartView*  view_{};
-    QLineSeries* series_{};
-    QValueAxis*  xAxis_{};
-    QValueAxis*  yAxis_{};
-    QLabel*      label_{};
+    QChart      *chart_{};
+    QChartView  *view_{};
+    QLineSeries *series_{};
+    QValueAxis  *x_{};
+    QValueAxis  *y_{};
 
-    int   maxPoints_ = 60;
-    qreal x_         = 0.0;
-    double maxY_     = 256.0; // start with 256 KB/s
+    QLabel               *now_{};
+    QTableView           *table_{};
+    QStandardItemModel   *model_{};
+
+    int    xval_{0};
+    int    maxPoints_{60};
+    double maxY_{256.0};
 };

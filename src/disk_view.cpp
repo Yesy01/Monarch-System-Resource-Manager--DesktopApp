@@ -1,66 +1,98 @@
 #include "disk_view.h"
+#include <QtCharts/QChart>
+#include <QtCharts/QChartView>
+#include <QtCharts/QLineSeries>
+#include <QtCharts/QValueAxis>
+
+#include <QAbstractItemView>
+#include <QHeaderView>
+#include <QStandardItemModel>
+#include <QTableView>
 #include <QVBoxLayout>
-#include <QPainter>
+#include <QLabel>
+#include <algorithm>
+#include <cmath>
+
+static QString bytesToGiB(quint64 b) { return QString::number(b / (1024.0*1024.0*1024.0), 'f', 2) + " GiB"; }
 
 DiskView::DiskView(QWidget* parent) : QWidget(parent)
 {
-    auto* layout = new QVBoxLayout(this);
+    auto* lay = new QVBoxLayout(this);
 
-    label_ = new QLabel("Disk: -- KB/s", this);
-    QFont f = label_->font();
-    f.setBold(true);
-    label_->setFont(f);
-    layout->addWidget(label_);
+    now_ = new QLabel("now: -- KB/s", this);
+    now_->setStyleSheet("font-weight:600;");
+    lay->addWidget(now_);
+
+    chart_  = new QChart();
+    chart_->legend()->hide();
 
     series_ = new QLineSeries(this);
-    series_->setName("KB/s (R+W)");
-
-    chart_ = new QChart();
-    chart_->legend()->hide();
-    chart_->setTitle("Disk Throughput");
+    series_->setName("Disk KB/s (R+W)");
     chart_->addSeries(series_);
 
-    xAxis_ = new QValueAxis();
-    xAxis_->setLabelsVisible(false);
-    xAxis_->setTickCount(6);
-    chart_->addAxis(xAxis_, Qt::AlignBottom);
-    series_->attachAxis(xAxis_);
+    x_ = new QValueAxis();
+    x_->setLabelsVisible(false);
+    x_->setTickCount(6);
+    chart_->addAxis(x_, Qt::AlignBottom);
+    series_->attachAxis(x_);
 
-    yAxis_ = new QValueAxis();
-    yAxis_->setRange(0.0, maxY_);
-    chart_->addAxis(yAxis_, Qt::AlignLeft);
-    series_->attachAxis(yAxis_);
+    y_ = new QValueAxis();
+    y_->setRange(0.0, maxY_);
+    chart_->addAxis(y_, Qt::AlignLeft);
+    series_->attachAxis(y_);
 
     view_ = new QChartView(chart_, this);
-    view_->setRenderHint(QPainter::Antialiasing);
-    layout->addWidget(view_, 1);
+    lay->addWidget(view_);
+
+    model_ = new QStandardItemModel(0, 5, this);
+    model_->setHeaderData(0, Qt::Horizontal, "Device/Mount");
+    model_->setHeaderData(1, Qt::Horizontal, "Read KB/s");
+    model_->setHeaderData(2, Qt::Horizontal, "Write KB/s");
+    model_->setHeaderData(3, Qt::Horizontal, "Used");
+    model_->setHeaderData(4, Qt::Horizontal, "Total");
+    table_ = new QTableView(this);
+    table_->setModel(model_);
+    table_->horizontalHeader()->setStretchLastSection(true);
+    table_->verticalHeader()->setVisible(false);
+    table_->setSelectionMode(QAbstractItemView::NoSelection);
+    table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    lay->addWidget(table_);
 }
 
 void DiskView::updateFrom(const SystemMetrics& m)
 {
-    const double total = m.diskKBps; // <-- aggregate field from your metrics
-    label_->setText(QString("Disk: %1 KB/s").arg(total, 0, 'f', 1));
-
-    series_->append(x_++, total);
-
-    // Trim to maxPoints_
-    auto pts = series_->points(); // modern API (replaces pointsVector)
+    // chart
+    now_->setText(QString("now: %1 KB/s").arg(QString::number(m.diskKBps, 'f', 1)));
+    series_->append(xval_++, m.diskKBps);
+    auto pts = series_->points();
     if (pts.size() > maxPoints_) {
-        pts.pop_front();
+        pts.erase(pts.begin());
         series_->replace(pts);
+        x_->setRange(xval_ - maxPoints_, xval_);
+        pts = series_->points();
+    } else {
+        x_->setRange(std::max(0, xval_ - maxPoints_), xval_);
     }
 
-    // Keep the x-window sliding
-    const qreal left  = std::max<qreal>(0.0, x_ - maxPoints_);
-    const qreal right = std::max<qreal>(qreal(maxPoints_), x_);
-    xAxis_->setRange(left, right);
-
-    // Light autoscale on Y
     double maxSeen = 0.0;
     for (const auto& pt : pts) maxSeen = std::max(maxSeen, double(pt.y()));
-    const double targetMax = std::max(64.0, maxSeen * 1.2); // floor at 64 KB/s
+    const double targetMax = std::max(64.0, maxSeen * 1.2);
     if (std::abs(targetMax - maxY_) / std::max(1.0, maxY_) > 0.25) {
         maxY_ = targetMax;
-        yAxis_->setRange(0.0, maxY_);
+        y_->setRange(0.0, maxY_);
     }
+
+    // table (per mount/device; r/w are 0.0 on macOS MVP)
+    model_->setRowCount(m.disks.size());
+    for (int i=0;i<m.disks.size();++i) {
+        const auto& d = m.disks[i];
+        model_->setData(model_->index(i,0), d.name);
+        model_->setData(model_->index(i,1), QString::number(d.rKBps, 'f', 1));
+        model_->setData(model_->index(i,2), QString::number(d.wKBps, 'f', 1));
+        model_->setData(model_->index(i,3), bytesToGiB(d.used));
+        model_->setData(model_->index(i,4), bytesToGiB(d.total));
+        for (int c=1;c<=4;++c)
+            model_->setData(model_->index(i,c), Qt::AlignRight, Qt::TextAlignmentRole);
+    }
+    table_->setVisible(!m.disks.isEmpty());
 }

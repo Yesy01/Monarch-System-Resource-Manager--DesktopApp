@@ -1,66 +1,92 @@
 #include "net_view.h"
+#include <QtCharts/QChart>
+#include <QtCharts/QChartView>
+#include <QtCharts/QLineSeries>
+#include <QtCharts/QValueAxis>
+
+#include <QAbstractItemView>
+#include <QHeaderView>
+#include <QStandardItemModel>
+#include <QTableView>
 #include <QVBoxLayout>
-#include <QPainter>
+#include <QLabel>
+#include <algorithm>
+#include <cmath>
 
 NetView::NetView(QWidget* parent) : QWidget(parent)
 {
-    auto* layout = new QVBoxLayout(this);
+    auto* lay = new QVBoxLayout(this);
 
-    label_ = new QLabel("Network: -- KB/s", this);
-    QFont f = label_->font();
-    f.setBold(true);
-    label_->setFont(f);
-    layout->addWidget(label_);
+    now_ = new QLabel("now: -- KB/s", this);
+    now_->setStyleSheet("font-weight:600;");
+    lay->addWidget(now_);
+
+    chart_  = new QChart();
+    chart_->legend()->hide();
 
     series_ = new QLineSeries(this);
-    series_->setName("KB/s (RX+TX)");
-
-    chart_ = new QChart();
-    chart_->legend()->hide();
-    chart_->setTitle("Network Throughput");
+    series_->setName("Net KB/s (RX+TX)");
     chart_->addSeries(series_);
 
-    xAxis_ = new QValueAxis();
-    xAxis_->setLabelsVisible(false);
-    xAxis_->setTickCount(6);
-    chart_->addAxis(xAxis_, Qt::AlignBottom);
-    series_->attachAxis(xAxis_);
+    x_ = new QValueAxis();
+    x_->setLabelsVisible(false);
+    x_->setTickCount(6);
+    chart_->addAxis(x_, Qt::AlignBottom);
+    series_->attachAxis(x_);
 
-    yAxis_ = new QValueAxis();
-    yAxis_->setRange(0.0, maxY_);
-    chart_->addAxis(yAxis_, Qt::AlignLeft);
-    series_->attachAxis(yAxis_);
+    y_ = new QValueAxis();
+    y_->setRange(0.0, maxY_);
+    chart_->addAxis(y_, Qt::AlignLeft);
+    series_->attachAxis(y_);
 
     view_ = new QChartView(chart_, this);
-    view_->setRenderHint(QPainter::Antialiasing);
-    layout->addWidget(view_, 1);
+    lay->addWidget(view_);
+
+    model_ = new QStandardItemModel(0, 3, this);
+    model_->setHeaderData(0, Qt::Horizontal, "Interface");
+    model_->setHeaderData(1, Qt::Horizontal, "RX KB/s");
+    model_->setHeaderData(2, Qt::Horizontal, "TX KB/s");
+    table_ = new QTableView(this);
+    table_->setModel(model_);
+    table_->horizontalHeader()->setStretchLastSection(true);
+    table_->verticalHeader()->setVisible(false);
+    table_->setSelectionMode(QAbstractItemView::NoSelection);
+    table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    lay->addWidget(table_);
 }
 
 void NetView::updateFrom(const SystemMetrics& m)
 {
-    const double total = m.netKBps; // <-- aggregate field from your metrics
-    label_->setText(QString("Network: %1 KB/s").arg(total, 0, 'f', 1));
-
-    series_->append(x_++, total);
-
-    // Trim to maxPoints_
-    auto pts = series_->points(); // modern API
+    // chart
+    now_->setText(QString("now: %1 KB/s").arg(QString::number(m.netKBps, 'f', 1)));
+    series_->append(xval_++, m.netKBps);
+    auto pts = series_->points();
     if (pts.size() > maxPoints_) {
-        pts.pop_front();
+        pts.erase(pts.begin());
         series_->replace(pts);
+        x_->setRange(xval_ - maxPoints_, xval_);
+        pts = series_->points();
+    } else {
+        x_->setRange(std::max(0, xval_ - maxPoints_), xval_);
     }
 
-    // Keep the x-window sliding
-    const qreal left  = std::max<qreal>(0.0, x_ - maxPoints_);
-    const qreal right = std::max<qreal>(qreal(maxPoints_), x_);
-    xAxis_->setRange(left, right);
-
-    // Light autoscale on Y
     double maxSeen = 0.0;
     for (const auto& pt : pts) maxSeen = std::max(maxSeen, double(pt.y()));
-    const double targetMax = std::max(32.0, maxSeen * 1.2); // floor at 32 KB/s
+    const double targetMax = std::max(32.0, maxSeen * 1.2);
     if (std::abs(targetMax - maxY_) / std::max(1.0, maxY_) > 0.25) {
         maxY_ = targetMax;
-        yAxis_->setRange(0.0, maxY_);
+        y_->setRange(0.0, maxY_);
     }
+
+    // table
+    model_->setRowCount(m.nets.size());
+    for (int i=0;i<m.nets.size();++i) {
+        const auto& n = m.nets[i];
+        model_->setData(model_->index(i,0), n.name);
+        model_->setData(model_->index(i,1), QString::number(n.rxKBps, 'f', 1));
+        model_->setData(model_->index(i,2), QString::number(n.txKBps, 'f', 1));
+        for (int c=1;c<=2;++c)
+            model_->setData(model_->index(i,c), Qt::AlignRight, Qt::TextAlignmentRole);
+    }
+    table_->setVisible(!m.nets.isEmpty());
 }
