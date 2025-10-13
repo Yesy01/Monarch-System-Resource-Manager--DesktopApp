@@ -1,6 +1,7 @@
 #pragma once
 #include <QObject>
 #include <QTimer>
+#include <QString>
 #include "platform_adapter.h"
 #include "logger.h"
 
@@ -11,8 +12,13 @@ public:
     explicit Collector(QObject *parent = nullptr);
     void start(int intervalMs);
     bool terminateProcess(qint64 pid, bool force);
-    void terminateWithTimeout(qint64 pid, int timeoutMs);
+    bool terminateWithTimeout(qint64 pid, int timeoutMs, QString *error = nullptr);
     bool processExists(qint64 pid) const;
+    void refreshNow();
+    void setLoggingEnabled(bool on);
+    bool loggingEnabled() const;
+    void setInterval(int ms);
+    int interval() const;
 
 Q_SIGNALS:
     void metricsReady(const SystemMetrics &m);

@@ -7,11 +7,18 @@
 #include <QTableView>
 #include <QVBoxLayout>
 
+#include <algorithm>
+
 // Qt Charts headers (must be included BEFORE using the types)
+#include <QtCharts/QAreaSeries>
 #include <QtCharts/QChart>
 #include <QtCharts/QChartView>
 #include <QtCharts/QLineSeries>
 #include <QtCharts/QValueAxis>
+
+#include <QPen>
+
+#include "chart_utils.h"
 
 CpuView::CpuView(QWidget* parent) : QWidget(parent)
 {
@@ -20,17 +27,22 @@ CpuView::CpuView(QWidget* parent) : QWidget(parent)
 
     series_ = new QLineSeries(this);
     series_->setName("CPU %");
+
+    area_ = ChartsUtil::makeFilledSeries(series_, palette());
+    chart_->addSeries(area_);
     chart_->addSeries(series_);
 
     x_ = new QValueAxis();
     x_->setLabelsVisible(false);
     x_->setTickCount(6);
     chart_->addAxis(x_, Qt::AlignBottom);
+    area_->attachAxis(x_);
     series_->attachAxis(x_);
 
     y_ = new QValueAxis();
     y_->setRange(0.0, 100.0);
     chart_->addAxis(y_, Qt::AlignLeft);
+    area_->attachAxis(y_);
     series_->attachAxis(y_);
 
     auto* lay  = new QVBoxLayout(this);
@@ -52,18 +64,19 @@ CpuView::CpuView(QWidget* parent) : QWidget(parent)
 
 void CpuView::updateFrom(const SystemMetrics& m)
 {
-    if (!series_) return;
-    series_->append(xval_++, m.cpuPercent);  // keep your aggregate
+    if (!series_ || !area_) return;
 
-    // Trim + keep x range moving
-    auto pts = series_->points();            // Qt6: prefer points() over pointsVector()
-    if (pts.size() > maxPoints_) {
-        pts.remove(0, pts.size() - maxPoints_);
-        // re-number x so axis stays small
-        for (int i = 0; i < pts.size(); ++i) pts[i].setX(i);
-        xval_ = pts.size();
-        series_->replace(pts);
+    auto *lower = static_cast<QLineSeries *>(area_->lowerSeries());
+    lower->append(xval_, 0.0);
+    series_->append(xval_, m.cpuPercent);
+    ++xval_;
+
+    if (series_->count() > maxPoints_) {
+        const int removeCount = series_->count() - maxPoints_;
+        series_->removePoints(0, removeCount);
+        lower->removePoints(0, removeCount);
     }
+
     if (x_) x_->setRange(std::max(0, xval_ - maxPoints_), xval_);
 
     // per-core table
@@ -76,4 +89,18 @@ void CpuView::updateFrom(const SystemMetrics& m)
         model_->setData(model_->index(i, 1), Qt::AlignRight, Qt::TextAlignmentRole);
     }
     if (table_) table_->setVisible(cores > 0);
+}
+
+void CpuView::retint(const QPalette &pal)
+{
+    if (!series_ || !area_) return;
+    QColor stroke = pal.highlight().color();
+    stroke.setAlpha(220);
+    QColor fill = stroke;
+    fill.setAlpha(60);
+    QPen pen(stroke);
+    pen.setWidthF(1.5);
+    series_->setPen(pen);
+    area_->setPen(Qt::NoPen);
+    area_->setBrush(fill);
 }

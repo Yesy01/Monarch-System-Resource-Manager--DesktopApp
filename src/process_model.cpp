@@ -2,6 +2,8 @@
 #include <QtCore/QRegularExpression>
 #include <QtCore/QVariant>
 
+#include "format.h"
+
 ProcessModel::ProcessModel(QObject *parent) : QAbstractTableModel(parent) {}
 
 int ProcessModel::rowCount(const QModelIndex &parent) const
@@ -27,13 +29,13 @@ QVariant ProcessModel::headerData(int section, Qt::Orientation o, int role) cons
     case PID:
         return "PID";
     case Cpu:
-        return "CPU (%)";
+        return "CPU";
     case Mem:
         return "Memory";
     case Disk:
-        return "Disk (KB/s)";
+        return "Disk";
     case Net:
-        return "Network (KB/s)";
+        return "Network";
     case State:
         return "State";
     default:
@@ -101,9 +103,9 @@ QVariant ProcessModel::data(const QModelIndex &index, int role) const
         case PID:
             return QString::number(p.pid);
         case Cpu:
-            return QString::number(p.cpuPercent, 'f', 1);
+            return fmtPercent(p.cpuPercent);
         case Mem:
-            return formatMem(p.memBytes);
+            return fmtMiB(p.memBytes);
         case Disk:
             return "—";
         case Net:
@@ -117,7 +119,24 @@ QVariant ProcessModel::data(const QModelIndex &index, int role) const
     if (role == Qt::TextAlignmentRole)
     {
         if (col == PID || col == Cpu || col == Mem || col == Disk || col == Net)
-            return QVariant::fromValue<int>(int(Qt::AlignRight | Qt::AlignVCenter));
+            return QVariant::fromValue(Qt::Alignment(Qt::AlignRight | Qt::AlignVCenter));
+    }
+
+    if (role == Qt::ToolTipRole)
+    {
+        switch (col)
+        {
+        case Cpu:
+            return QStringLiteral("Smoothed CPU usage (EMA)");
+        case Mem:
+            return QStringLiteral("Resident memory");
+        case Disk:
+            return QStringLiteral("Disk throughput (KB/s)");
+        case Net:
+            return QStringLiteral("Network throughput (KB/s)");
+        default:
+            return {};
+        }
     }
 
     return {};
@@ -125,17 +144,47 @@ QVariant ProcessModel::data(const QModelIndex &index, int role) const
 
 void ProcessModel::setProcesses(const QVector<ProcessInfo> &in)
 {
-    // EMA smoothing of per-process CPU% for nicer UX
     QVector<ProcessInfo> merged = in;
+    QSet<qint64> seen;
+    seen.reserve(merged.size());
+
     for (auto &p : merged)
     {
-        const double old = prevCpu_.value(p.pid, p.cpuPercent);
-        const double smooth = 0.6 * old + 0.4 * p.cpuPercent;
+        const double cpuNow = p.cpuPercent;
+        double smooth = cpuNow;
+        if (!bypassEmaOnce_)
+        {
+            const double prev = lastCpu_.value(p.pid, cpuNow);
+            smooth = kEmaAlpha_ * prev + (1.0 - kEmaAlpha_) * cpuNow;
+        }
+        lastCpu_[p.pid] = smooth;
         p.cpuPercent = smooth;
-        prevCpu_[p.pid] = smooth;
+        seen.insert(p.pid);
+    }
+    bypassEmaOnce_ = false;
+
+    // drop entries for processes that disappeared
+    for (auto it = lastCpu_.begin(); it != lastCpu_.end(); )
+    {
+        if (!seen.contains(it.key()))
+            it = lastCpu_.erase(it);
+        else
+            ++it;
     }
 
     beginResetModel();
     processes_ = std::move(merged);
     endResetModel();
+}
+
+void ProcessModel::bypassNextSmoothing()
+{
+    bypassEmaOnce_ = true;
+}
+
+qint64 ProcessModel::pidAt(int row) const
+{
+    if (row < 0 || row >= processes_.size())
+        return -1;
+    return processes_.at(row).pid;
 }

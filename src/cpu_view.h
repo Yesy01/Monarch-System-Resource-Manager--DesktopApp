@@ -3,7 +3,7 @@
 #include <QWidget>
 #include <QTableView>
 #include <QStandardItemModel>
-#include <QLabel>
+#include <QPalette>
 
 #include "platform_adapter.h"
 
@@ -11,6 +11,7 @@ class QChart;
 class QLineSeries;
 class QValueAxis;
 class QChartView;
+class QAreaSeries;
 
 class CpuView : public QWidget
 {
@@ -18,10 +19,12 @@ class CpuView : public QWidget
 public:
     explicit CpuView(QWidget *parent = nullptr);
     void updateFrom(const SystemMetrics &m);
+    void retint(const QPalette &pal);
 
 private:
     QChart      *chart_{};
     QLineSeries *series_{};
+    QAreaSeries *area_{};
     QValueAxis  *x_{};
     QValueAxis  *y_{};
     int    xval_{0};

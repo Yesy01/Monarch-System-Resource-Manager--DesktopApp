@@ -2,6 +2,7 @@
 #include <QtCore/QAbstractTableModel>
 #include <QtCore/QVector>
 #include <QtCore/QHash>
+#include <QtCore/QSet>
 #include "platform_adapter.h"   // for ProcessInfo
 
 class ProcessModel : public QAbstractTableModel {
@@ -21,11 +22,10 @@ public:
 
     void setProcesses(const QVector<ProcessInfo>& in);
     const QVector<ProcessInfo>& processes() const { return processes_; }
+    void bypassNextSmoothing();
+    qint64 pidAt(int row) const;
 
 private:
-    static QString formatMem(quint64 bytes) {
-        return QString::number(bytes / (1024.0*1024.0), 'f', 1) + " MiB";
-    }
     static bool isLikelyApp(const QString& name) {
         const QString n = name.toLower();
         // crude but effective split
@@ -35,5 +35,7 @@ private:
     }
 
     QVector<ProcessInfo> processes_;
-    QHash<qint64, double> prevCpu_;  // for EMA smoothing
+    QHash<qint64, double> lastCpu_;
+    bool bypassEmaOnce_{false};
+    static constexpr double kEmaAlpha_ = 0.6; // previous weight
 };

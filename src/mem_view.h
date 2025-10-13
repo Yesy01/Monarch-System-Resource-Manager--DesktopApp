@@ -4,12 +4,14 @@
 #include <QLabel>
 #include <QTableView>
 #include <QStandardItemModel>
+#include <QPalette>
 
 #include "platform_adapter.h"
 
 class QChart;
 class QChartView;
 class QLineSeries;
+class QAreaSeries;
 class QValueAxis;
 
 class MemView : public QWidget
@@ -18,10 +20,12 @@ class MemView : public QWidget
 public:
     explicit MemView(QWidget *parent = nullptr);
     void updateFrom(const SystemMetrics &m);
+    void retint(const QPalette &pal);
 
 private:
     QChart      *chart_{};
     QLineSeries *series_{};
+    QAreaSeries *area_{};
     QValueAxis  *x_{};
     QValueAxis  *y_{};
     int    xval_{0};

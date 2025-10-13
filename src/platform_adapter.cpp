@@ -7,11 +7,13 @@
 #include <QDir>
 #include <QFile>
 #include <QDebug>
+#include <QByteArray>
 #include <algorithm>
 #include <vector>
 #include <utility>
 #include <signal.h>
 #include <errno.h>
+#include <cstring>
 
 #if defined(Q_OS_MAC)
   #include <sys/sysctl.h>
@@ -19,6 +21,8 @@
   #include <ifaddrs.h>
   #include <net/if.h>
   #include <net/if_var.h>
+  #include <net/if_types.h>
+  #include <net/route.h>
   #include <mach/mach.h>
   #include <mach/mach_host.h>
   #include <libproc.h>
@@ -283,61 +287,79 @@ bool PlatformAdapter::readDisks(QVector<DiskStat>&) const { return false; }
 #endif
 
 // ---------------- Network interfaces ----------------
-#if defined(Q_OS_MAC) || defined(Q_OS_LINUX)
+#if defined(Q_OS_MAC)
 bool PlatformAdapter::readNets(QVector<NetStat>& out) const
 {
     out.clear();
-    ifaddrs *ifs = nullptr;
-    if (getifaddrs(&ifs) != 0) return false;
 
-    const double secs = std::max(0.001, lastIntervalSecs_);
-    for (auto *it = ifs; it; it = it->ifa_next) {
-        if (!it->ifa_name || !it->ifa_addr) continue;
-        if (!(it->ifa_flags & IFF_UP)) continue;
-        if (it->ifa_flags & IFF_LOOPBACK) continue;
+    int mib[6] = {CTL_NET, PF_ROUTE, 0, AF_INET, NET_RT_IFLIST2, 0};
+    size_t len = 0;
+    if (sysctl(mib, 6, nullptr, &len, nullptr, 0) < 0 || len == 0)
+        return false;
 
-#if defined(Q_OS_MAC)
-        auto *data = reinterpret_cast<if_data*>(it->ifa_data);
-        if (!data) continue;
-        const QString name = QString::fromUtf8(it->ifa_name);
-        const quint64 rx = data->ifi_ibytes;
-        const quint64 tx = data->ifi_obytes;
-        const QPair<quint64, quint64> prev = prevIfBytes_.value(name, {rx, tx});
-        const qint64 dRx = static_cast<qint64>(rx) - static_cast<qint64>(prev.first);
-        const qint64 dTx = static_cast<qint64>(tx) - static_cast<qint64>(prev.second);
-        const double rxKBps = dRx > 0 ? (double)dRx / secs / 1024.0 : 0.0;
-        const double txKBps = dTx > 0 ? (double)dTx / secs / 1024.0 : 0.0;
-        prevIfBytes_[name] = {rx, tx};
+    QByteArray buf;
+    buf.resize(static_cast<int>(len));
+    if (sysctl(mib, 6, buf.data(), &len, nullptr, 0) < 0)
+        return false;
 
-        NetStat n;
-        n.name = name;
-        n.rxKBps = rxKBps;
-        n.txKBps = txKBps;
-        out.push_back(std::move(n));
-#elif defined(Q_OS_LINUX)
-        // On Linux, ifa_data is frequently null. Use /sys/class/net/<iface>/statistics
-        const QString name = QString::fromUtf8(it->ifa_name);
-        const QString base = QString("/sys/class/net/%1/statistics").arg(name);
-        QFile rxf(base + "/rx_bytes");
-        QFile txf(base + "/tx_bytes");
-        if (!rxf.open(QIODevice::ReadOnly) || !txf.open(QIODevice::ReadOnly)) continue;
-        const quint64 rx = QString::fromUtf8(rxf.readAll()).trimmed().toULongLong();
-        const quint64 tx = QString::fromUtf8(txf.readAll()).trimmed().toULongLong();
-        rxf.close(); txf.close();
-        const QPair<quint64,quint64> prev = prevIfBytes_.value(name, {rx, tx});
-        const qint64 dRx = static_cast<qint64>(rx) - static_cast<qint64>(prev.first);
-        const qint64 dTx = static_cast<qint64>(tx) - static_cast<qint64>(prev.second);
-        const double rxKBps = dRx > 0 ? (double)dRx / secs / 1024.0 : 0.0;
-        const double txKBps = dTx > 0 ? (double)dTx / secs / 1024.0 : 0.0;
-        prevIfBytes_[name] = {rx, tx};
-        NetStat n;
-        n.name = name;
-        n.rxKBps = rxKBps;
-        n.txKBps = txKBps;
-        out.push_back(std::move(n));
-#endif
+    char *ptr = buf.data();
+    char *end = ptr + len;
+    while (ptr < end) {
+        auto *ifm = reinterpret_cast<if_msghdr2 *>(ptr);
+        if (ifm->ifm_type == RTM_IFINFO2) {
+            char name[IFNAMSIZ] = {0};
+            if_indextoname(ifm->ifm_index, name);
+            if (name[0] != '\0') {
+                const bool up = (ifm->ifm_flags & IFF_UP);
+                const bool loopback = (ifm->ifm_flags & IFF_LOOPBACK);
+                if (up && !loopback) {
+                    NetStat s;
+                    s.name    = QString::fromLatin1(name);
+                    s.rxBytes = ifm->ifm_data.ifi_ibytes;
+                    s.txBytes = ifm->ifm_data.ifi_obytes;
+                    out.push_back(s);
+                }
+            }
+        }
+        if (ifm->ifm_msglen == 0)
+            break;
+        ptr += ifm->ifm_msglen;
     }
-    freeifaddrs(ifs);
+    return !out.isEmpty();
+}
+#elif defined(Q_OS_LINUX)
+bool PlatformAdapter::readNets(QVector<NetStat>& out) const
+{
+    out.clear();
+    QFile dev(QStringLiteral("/proc/net/dev"));
+    if (!dev.open(QIODevice::ReadOnly | QIODevice::Text))
+        return false;
+
+    // skip headers
+    dev.readLine();
+    dev.readLine();
+
+    while (!dev.atEnd()) {
+        const QString rawLine = QString::fromUtf8(dev.readLine());
+        const QStringList parts = rawLine.split(':');
+        if (parts.size() != 2)
+            continue;
+
+        const QString iface = parts[0].trimmed();
+        if (iface.isEmpty())
+            continue;
+
+        const QStringList fields = parts[1].simplified().split(' ', Qt::SkipEmptyParts);
+        if (fields.size() < 16)
+            continue;
+
+        NetStat s;
+        s.name    = iface;
+        s.rxBytes = fields[0].toULongLong();
+        s.txBytes = fields[8].toULongLong();
+        out.push_back(s);
+    }
+
     return !out.isEmpty();
 }
 #else
@@ -430,12 +452,29 @@ SystemMetrics PlatformAdapter::pollMetrics()
 #endif
 
     // per-interface nets
-    QVector<NetStat> nets;
-    if (readNets(nets)) {
-        m.nets = std::move(nets);
+    QVector<NetStat> rawInterfaces;
+    if (readNets(rawInterfaces)) {
+        m.nets.clear();
+        m.nets.reserve(rawInterfaces.size());
+
         double totalNet = 0.0;
-        for (const auto &n : m.nets) totalNet += (n.rxKBps + n.txKBps);
-        if (totalNet > 0.0) m.netKBps = totalNet;
+        for (const auto &ifaceStat : rawInterfaces) {
+            const QString key = QStringLiteral("if:%1").arg(ifaceStat.name);
+            const auto prev = prevIfBytes_.value(key, QPair<quint64,quint64>(ifaceStat.rxBytes, ifaceStat.txBytes));
+            const qint64 dRx = static_cast<qint64>(ifaceStat.rxBytes) - static_cast<qint64>(prev.first);
+            const qint64 dTx = static_cast<qint64>(ifaceStat.txBytes) - static_cast<qint64>(prev.second);
+
+            NetStat stat = ifaceStat;
+            stat.rxKBps = dRx > 0 ? double(dRx) / intervalSecs / 1024.0 : 0.0;
+            stat.txKBps = dTx > 0 ? double(dTx) / intervalSecs / 1024.0 : 0.0;
+
+            m.nets.push_back(stat);
+            totalNet += stat.rxKBps + stat.txKBps;
+
+            prevIfBytes_[key] = QPair<quint64,quint64>(ifaceStat.rxBytes, ifaceStat.txBytes);
+        }
+
+        m.netKBps = totalNet;
     } else {
         // fallback: aggregate all interfaces via prevIfBytes_ "_total" key
 #if defined(Q_OS_MAC)
@@ -471,8 +510,9 @@ SystemMetrics PlatformAdapter::pollMetrics()
     if (readDisks(disks)) {
         m.disks = std::move(disks);
         double totalDiskKB = 0.0;
-        for (const auto &d : m.disks) totalDiskKB += (d.rKBps + d.wKBps);
-        if (totalDiskKB > 0.0) m.diskKBps = totalDiskKB;
+        for (const auto &d : m.disks)
+            totalDiskKB += (d.rKBps + d.wKBps);
+        m.diskKBps = totalDiskKB;
     } else {
 #if defined(Q_OS_MAC)
         // fallback: vm pageins/pageouts
@@ -565,13 +605,25 @@ bool PlatformAdapter::terminateProcess(qint64 pid, bool force)
 {
 #if defined(Q_OS_MAC) || defined(Q_OS_LINUX)
     const int sig = force ? SIGKILL : SIGTERM;
-    return (::kill((pid_t)pid, sig) == 0);
+    if (::kill((pid_t)pid, sig) == 0) {
+        lastError_.clear();
+        return true;
+    }
+    lastError_ = QString::fromLocal8Bit(strerror(errno));
+    return false;
 #elif defined(Q_OS_WIN)
     QProcess p;
     if (force) p.start("taskkill", {"/PID", QString::number(pid), "/T", "/F"});
     else       p.start("taskkill", {"/PID", QString::number(pid)});
     p.waitForFinished(3000);
-    return (p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0);
+    const bool ok = (p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0);
+    if (!ok) {
+        const QString err = QString::fromLocal8Bit(p.readAllStandardError()).trimmed();
+        lastError_ = err.isEmpty() ? QStringLiteral("taskkill failed") : err;
+    } else {
+        lastError_.clear();
+    }
+    return ok;
 #else
     Q_UNUSED(pid); Q_UNUSED(force); return false;
 #endif

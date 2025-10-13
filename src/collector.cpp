@@ -12,7 +12,8 @@ Collector::Collector(QObject *parent)
 
 void Collector::start(int intervalMs)
 {
-    timer_.start(intervalMs);
+    timer_.setInterval(intervalMs);
+    timer_.start();
 }
 
 void Collector::tick()
@@ -31,14 +32,46 @@ bool Collector::terminateProcess(qint64 pid, bool force)
     return adapter_.terminateProcess(pid, force);
 }
 
-void Collector::terminateWithTimeout(qint64 pid, int timeoutMs)
+bool Collector::terminateWithTimeout(qint64 pid, int timeoutMs, QString *error)
 {
-    // Try graceful first; if it fails, schedule a forced kill.
     if (!adapter_.terminateProcess(pid, /*force=*/false))
     {
-        pendingPid_ = pid;
-        QTimer::singleShot(timeoutMs, this, &Collector::onEscalateKill);
+        if (error) *error = adapter_.lastError();
+        pendingPid_ = -1;
+        return false;
     }
+
+    pendingPid_ = pid;
+    QTimer::singleShot(timeoutMs, this, &Collector::onEscalateKill);
+    return true;
+}
+
+void Collector::refreshNow()
+{
+    tick();
+}
+
+void Collector::setLoggingEnabled(bool on)
+{
+    logger_.setEnabled(on);
+}
+
+bool Collector::loggingEnabled() const
+{
+    return logger_.isEnabled();
+}
+
+void Collector::setInterval(int ms)
+{
+    const bool running = timer_.isActive();
+    timer_.setInterval(ms);
+    if (running)
+        timer_.start(ms);
+}
+
+int Collector::interval() const
+{
+    return timer_.interval();
 }
 
 void Collector::onEscalateKill()
@@ -47,7 +80,8 @@ void Collector::onEscalateKill()
         return;
     const qint64 pid = pendingPid_;
     pendingPid_ = -1;
-    adapter_.terminateProcess(pid, /*force=*/true);
+    if (adapter_.processExists(pid))
+        adapter_.terminateProcess(pid, /*force=*/true);
 }
 bool Collector::processExists(qint64 pid) const
 {

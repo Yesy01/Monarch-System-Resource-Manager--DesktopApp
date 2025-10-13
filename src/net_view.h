@@ -4,12 +4,14 @@
 #include <QLabel>
 #include <QTableView>
 #include <QStandardItemModel>
+#include <QPalette>
 
 #include "platform_adapter.h"
 
 class QChart;
 class QChartView;
 class QLineSeries;
+class QAreaSeries;
 class QValueAxis;
 
 class NetView : public QWidget
@@ -18,11 +20,13 @@ class NetView : public QWidget
 public:
     explicit NetView(QWidget *parent = nullptr);
     void updateFrom(const SystemMetrics &m);
+    void retint(const QPalette &pal);
 
 private:
     QChart      *chart_{};
     QChartView  *view_{};
     QLineSeries *series_{};
+    QAreaSeries *area_{};
     QValueAxis  *x_{};
     QValueAxis  *y_{};
 

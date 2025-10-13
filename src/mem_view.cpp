@@ -1,6 +1,7 @@
 #include "mem_view.h"
-#include <QtCharts/QChartView>
+#include <QtCharts/QAreaSeries>
 #include <QtCharts/QChart>
+#include <QtCharts/QChartView>
 #include <QtCharts/QLineSeries>
 #include <QtCharts/QValueAxis>
 
@@ -10,9 +11,11 @@
 #include <QVBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QPen>
+#include <algorithm>
 
-static QString bytesToMiB(quint64 b) { return QString::number(b / (1024.0*1024.0), 'f', 1) + " MiB"; }
-static QString bytesToGiB(quint64 b) { return QString::number(b / (1024.0*1024.0*1024.0), 'f', 2) + " GiB"; }
+#include "chart_utils.h"
+#include "format.h"
 
 MemView::MemView(QWidget* parent) : QWidget(parent)
 {
@@ -26,11 +29,17 @@ MemView::MemView(QWidget* parent) : QWidget(parent)
     series_->setName("RAM used (GiB)");
     chart_ = new QChart();
     chart_->legend()->hide();
+
+    area_ = ChartsUtil::makeFilledSeries(series_, palette());
+    chart_->addSeries(area_);
     chart_->addSeries(series_);
+
     x_ = new QValueAxis(); x_->setLabelsVisible(false); x_->setTickCount(6);
     y_ = new QValueAxis(); y_->setRange(0.0, 16.0); // adjust at runtime
     chart_->addAxis(x_, Qt::AlignBottom);
     chart_->addAxis(y_, Qt::AlignLeft);
+    area_->attachAxis(x_);
+    area_->attachAxis(y_);
     series_->attachAxis(x_);
     series_->attachAxis(y_);
     lay->addWidget(new QChartView(chart_, this));
@@ -52,31 +61,53 @@ void MemView::updateFrom(const SystemMetrics& m)
 {
     // headline
     headline_->setText(QString("RAM: %1 / %2   Swap: %3 / %4")
-        .arg(bytesToGiB(m.memUsed), bytesToGiB(m.memTotal),
-             bytesToGiB(m.memSwapUsed), bytesToGiB(m.memSwapTotal)));
+        .arg(fmtGiB(m.memUsed), fmtGiB(m.memTotal),
+             fmtGiB(m.memSwapUsed), fmtGiB(m.memSwapTotal)));
 
     // chart (GiB)
+    if (!series_ || !area_) return;
+
     const double usedGiB = m.memUsed / (1024.0*1024.0*1024.0);
-    series_->append(xval_++, usedGiB);
-    if (xval_ > maxPoints_) {
-        auto pts = series_->points();
-        pts.erase(pts.begin());
-        series_->replace(pts);
-        x_->setRange(xval_ - maxPoints_, xval_);
+    auto *lower = static_cast<QLineSeries *>(area_->lowerSeries());
+    lower->append(xval_, 0.0);
+    series_->append(xval_, usedGiB);
+    ++xval_;
+    if (series_->count() > maxPoints_) {
+        const int removeCount = series_->count() - maxPoints_;
+        series_->removePoints(0, removeCount);
+        lower->removePoints(0, removeCount);
     }
+    if (x_) x_->setRange(std::max(0, xval_ - maxPoints_), xval_);
+
     y_->setRange(0.0, qMax(1.0, m.memTotal / (1024.0*1024.0*1024.0)));
 
     // table
     model_->setRowCount(2);
     model_->setData(model_->index(0,0), "RAM");
-    model_->setData(model_->index(0,1), bytesToMiB(m.memUsed));
-    model_->setData(model_->index(0,2), bytesToMiB(m.memTotal));
+    model_->setData(model_->index(0,1), fmtMiB(m.memUsed));
+    model_->setData(model_->index(0,2), fmtMiB(m.memTotal));
 
     model_->setData(model_->index(1,0), "Swap");
-    model_->setData(model_->index(1,1), bytesToMiB(m.memSwapUsed));
-    model_->setData(model_->index(1,2), bytesToMiB(m.memSwapTotal));
+    model_->setData(model_->index(1,1), fmtMiB(m.memSwapUsed));
+    model_->setData(model_->index(1,2), fmtMiB(m.memSwapTotal));
 
-    for (int r=0;r<2;++r)
-        for (int c=1;c<3;++c)
-            model_->setData(model_->index(r,c), Qt::AlignRight, Qt::TextAlignmentRole);
+    for (int r = 0; r < 2; ++r)
+        for (int c = 1; c < 3; ++c)
+            model_->setData(model_->index(r, c),
+                            QVariant::fromValue(Qt::Alignment(Qt::AlignRight | Qt::AlignVCenter)),
+                            Qt::TextAlignmentRole);
+}
+
+void MemView::retint(const QPalette &pal)
+{
+    if (!series_ || !area_) return;
+    QColor stroke = pal.highlight().color();
+    stroke.setAlpha(220);
+    QColor fill = stroke;
+    fill.setAlpha(60);
+    QPen pen(stroke);
+    pen.setWidthF(1.5);
+    series_->setPen(pen);
+    area_->setPen(Qt::NoPen);
+    area_->setBrush(fill);
 }

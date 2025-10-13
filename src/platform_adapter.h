@@ -22,9 +22,11 @@ struct DiskStat {
 };
 
 struct NetStat {
-    QString name;           // interface (e.g., en0, eth0)
-    double  rxKBps{0.0};    // receive KB/s
-    double  txKBps{0.0};    // transmit KB/s
+    QString name;    // interface name (e.g., en0, eth0)
+    double  rxKBps{0.0};
+    double  txKBps{0.0};
+    quint64 rxBytes{0};
+    quint64 txBytes{0};
 };
 
 // ---------- Aggregated system snapshot ----------
@@ -83,6 +85,7 @@ public:
     QVector<ProcessInfo> listProcesses() const;
     bool                 terminateProcess(qint64 pid, bool force = false);
     bool                 processExists(qint64 pid) const;
+    QString              lastError() const { return lastError_; }
 
 private:
     // ---------------- CPU helpers ----------------
@@ -132,4 +135,6 @@ private:
     // Non-copyable (QObjects/Qt types often non-copyable in practice)
     PlatformAdapter(const PlatformAdapter&) = delete;
     PlatformAdapter& operator=(const PlatformAdapter&) = delete;
+
+    mutable QString lastError_;
 };

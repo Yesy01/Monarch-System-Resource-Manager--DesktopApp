@@ -15,6 +15,16 @@
 #include <QShortcut>
 #include <QKeySequence>
 #include <QStyledItemDelegate>
+#include <QSettings>
+#include <QMenuBar>
+#include <QInputDialog>
+#include <QActionGroup>
+#include <QApplication>
+#include <QStyleFactory>
+#include <QSignalBlocker>
+#include <QColor>
+
+#include "format.h"
 
 namespace {
 
@@ -54,6 +64,14 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 
     // 1) Core objects FIRST (avoid nullptr in connect)
     collector_ = new Collector(this);
+
+    QSettings settings;
+    currentIntervalMs_ = settings.value("ui/refresh_ms", 1000).toInt();
+    loggingEnabled_ = settings.value("logging/enabled", true).toBool();
+    currentTheme_ = static_cast<Theme>(settings.value("ui/theme", static_cast<int>(Theme::System)).toInt());
+
+    collector_->setInterval(currentIntervalMs_);
+    collector_->setLoggingEnabled(loggingEnabled_);
 
     // 2) Tabs & views
     tabs_ = new QTabWidget(this);
@@ -101,10 +119,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
         auto *pv = new QVBoxLayout(processesTab_);
 
         // Aggregate bar
-        aggCpuLabel_ = new QLabel("CPU: -- %", processesTab_);
+        aggCpuLabel_ = new QLabel("CPU: --", processesTab_);
         aggMemLabel_ = new QLabel("Mem: -- / --", processesTab_);
-        aggDiskLabel_ = new QLabel("Disk: -- KB/s", processesTab_);
-        aggNetLabel_ = new QLabel("Net: -- KB/s", processesTab_);
+        aggDiskLabel_ = new QLabel("Disk: --", processesTab_);
+        aggNetLabel_ = new QLabel("Net: --", processesTab_);
         for (auto *l : {aggCpuLabel_, aggMemLabel_, aggDiskLabel_, aggNetLabel_})
             l->setStyleSheet("font-weight:600;");
 
@@ -141,9 +159,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
         bgProxy_->setFilterKeyColumn(-1);
         bgProxy_->setSortRole(ProcessModel::SortRole);
 
-        // Two subtabs
-        auto *subTabs = new QTabWidget(processesTab_);
-
         auto makeTable = [&](QAbstractItemModel *m) {
             auto *tv = new QTableView();
             tv->setModel(m);
@@ -176,12 +191,22 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
             return tv;
         };
 
+        roleTabs_ = new QTabWidget(processesTab_);
         appsTable_ = makeTable(appsProxy_);
         bgTable_   = makeTable(bgProxy_);
 
-        subTabs->addTab(appsTable_, "Applications");
-        subTabs->addTab(bgTable_, "Background");
-        pv->addWidget(subTabs);
+        roleTabs_->addTab(appsTable_, "Applications");
+        roleTabs_->addTab(bgTable_, "Background");
+
+        pv->addWidget(roleTabs_);
+
+        // restore last-selected tab
+        QSettings settings;
+        const int savedIndex = settings.value("proc/lastRoleTab", 0).toInt();
+        roleTabs_->setCurrentIndex(qBound(0, savedIndex, roleTabs_->count() - 1));
+        connect(roleTabs_, &QTabWidget::currentChanged, this, [](int idx){
+            QSettings().setValue("proc/lastRoleTab", idx);
+        });
     }
     tabs_->addTab(processesTab_, "Processes");
 
@@ -194,6 +219,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
         tabs_->addTab(perfTab, "Performance");
     }
 
+    buildMenus();
+
     // 3) Wire signals AFTER objects exist
     connect(collector_, &Collector::metricsReady, this, &MainWindow::onMetricsReady);
     connect(collector_, &Collector::processesReady, this, &MainWindow::onProcessesReady);
@@ -201,12 +228,12 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 
     // Aggregate labels live update
     connect(collector_, &Collector::metricsReady, this, [this](const SystemMetrics &m) {
-        aggCpuLabel_->setText(QString("CPU: %1 %").arg(QString::number(m.cpuPercent, 'f', 1)));
+        aggCpuLabel_->setText(QString("CPU: %1").arg(fmtPercent(m.cpuPercent)));
         aggMemLabel_->setText(QString("Mem: %1 / %2")
-            .arg(QString::number(m.memUsed  / (1024.0*1024.0), 'f', 1) + " MiB")
-            .arg(QString::number(m.memTotal / (1024.0*1024.0), 'f', 1) + " MiB"));
-        aggDiskLabel_->setText(QString("Disk: %1 KB/s").arg(QString::number(m.diskKBps, 'f', 1)));
-        aggNetLabel_->setText(QString("Net: %1 KB/s").arg(QString::number(m.netKBps,  'f', 1)));
+                                  .arg(fmtMiB(m.memUsed))
+                                  .arg(fmtMiB(m.memTotal)));
+        aggDiskLabel_->setText(QString("Disk: %1").arg(fmtKBps(m.diskKBps)));
+        aggNetLabel_->setText(QString("Net: %1").arg(fmtKBps(m.netKBps)));
     });
 
     // Search drives both proxies
@@ -226,7 +253,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
         perfView_->setActive(tabs_->tabText(tabs_->currentIndex()) == "Performance");
 
     // Status bar small metrics + platform hint
-    cpuLabel_ = new QLabel("CPU: -- %", this);
+    cpuLabel_ = new QLabel("CPU: --", this);
     memLabel_ = new QLabel("Mem: -- / --", this);
     statusBar()->addPermanentWidget(cpuLabel_);
     statusBar()->addPermanentWidget(memLabel_);
@@ -241,19 +268,30 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 #endif
 
     // Start sampling
-    collector_->start(1000);
+    collector_->start(currentIntervalMs_);
+
+    // Make Processes the initial tab
+    tabs_->setCurrentWidget(processesTab_);
 
     // Optional: default sort by CPU desc on both tables
     appsTable_->sortByColumn(ProcessModel::Cpu, Qt::DescendingOrder);
     bgTable_->sortByColumn(ProcessModel::Cpu, Qt::DescendingOrder);
+
+    // Shortcuts
+    auto *delShortcut = new QShortcut(QKeySequence::Delete, processesTab_);
+    connect(delShortcut, &QShortcut::activated, this, &MainWindow::onTerminateSelected);
+
+    auto *refreshShortcut = new QShortcut(QKeySequence(Qt::Key_R), processesTab_);
+    connect(refreshShortcut, &QShortcut::activated, this, [this]{
+        if (model_) model_->bypassNextSmoothing();
+        collector_->refreshNow();
+    });
 }
 
 void MainWindow::onMetricsReady(const SystemMetrics &m)
 {
-    cpuLabel_->setText(QString("CPU: %1 %").arg(QString::number(m.cpuPercent, 'f', 1)));
-    const QString used = QString::number(m.memUsed / (1024.0 * 1024.0), 'f', 1) + " MiB";
-    const QString tot  = QString::number(m.memTotal / (1024.0 * 1024.0), 'f', 1) + " MiB";
-    memLabel_->setText(QString("Mem: %1 / %2").arg(used, tot));
+    cpuLabel_->setText(QString("CPU: %1").arg(fmtPercent(m.cpuPercent)));
+    memLabel_->setText(QString("Mem: %1 / %2").arg(fmtMiB(m.memUsed), fmtMiB(m.memTotal)));
 
     if (cpuView_)  cpuView_->updateFrom(m);
     if (memView_)  memView_->updateFrom(m);
@@ -284,11 +322,7 @@ qint64 MainWindow::selectedPid() const
     const QModelIndex srcIdx = proxy ? proxy->mapToSource(proxyIdx) : proxyIdx;
     if (!srcIdx.isValid()) return -1;
 
-    const QModelIndex pidIdx = srcIdx.sibling(srcIdx.row(), ProcessModel::PID);
-    bool ok = false;
-    qint64 pid = model_->data(pidIdx, Qt::UserRole).toLongLong(&ok);
-    if (!ok) pid = model_->data(pidIdx, Qt::DisplayRole).toLongLong(&ok);
-    return ok ? pid : -1;
+    return model_ ? model_->pidAt(srcIdx.row()) : -1;
 }
 
 void MainWindow::onTableContextMenu(const QPoint &pos)
@@ -314,7 +348,135 @@ void MainWindow::onTerminateSelected()
         QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
     if (ret != QMessageBox::Yes) return;
 
-    // Graceful first; escalates to force after 1.5s if still alive
-    collector_->terminateWithTimeout(pid, 1500);
+    QString err;
+    if (!collector_->terminateWithTimeout(pid, 1500, &err))
+    {
+        statusBar()->showMessage(QString("Failed to terminate %1: %2").arg(pid).arg(err), 4000);
+        QMessageBox::warning(this, "Terminate failed",
+                             QString("Could not terminate PID %1\n%2").arg(pid).arg(err));
+        return;
+    }
+
     statusBar()->showMessage(QString("Sent SIGTERM to %1").arg(pid), 2000);
+}
+
+void MainWindow::buildMenus()
+{
+    auto *viewMenu = menuBar()->addMenu(tr("&View"));
+
+    refreshIntervalAction_ = viewMenu->addAction(tr("Set Refresh Interval…"));
+    connect(refreshIntervalAction_, &QAction::triggered, this, &MainWindow::changeRefreshInterval);
+
+    loggingAction_ = viewMenu->addAction(tr("Enable Logging"));
+    loggingAction_->setCheckable(true);
+    connect(loggingAction_, &QAction::toggled, this, [this](bool on) {
+        loggingEnabled_ = on;
+        collector_->setLoggingEnabled(on);
+        QSettings().setValue("logging/enabled", on);
+        statusBar()->showMessage(on ? tr("Logging enabled") : tr("Logging disabled"), 2000);
+    });
+    if (loggingAction_)
+    {
+        QSignalBlocker block(loggingAction_);
+        loggingAction_->setChecked(loggingEnabled_);
+    }
+
+    buildThemeMenu(viewMenu);
+}
+
+void MainWindow::buildThemeMenu(QMenu *viewMenu)
+{
+    if (!viewMenu)
+        return;
+
+    auto *themeMenu = viewMenu->addMenu(tr("Theme"));
+    themeGroup_ = new QActionGroup(this);
+    themeGroup_->setExclusive(true);
+
+    themeSystemAction_ = themeMenu->addAction(tr("System"));
+    themeSystemAction_->setCheckable(true);
+    themeGroup_->addAction(themeSystemAction_);
+
+    themeLightAction_ = themeMenu->addAction(tr("Light"));
+    themeLightAction_->setCheckable(true);
+    themeGroup_->addAction(themeLightAction_);
+
+    themeDarkAction_ = themeMenu->addAction(tr("Dark"));
+    themeDarkAction_->setCheckable(true);
+    themeGroup_->addAction(themeDarkAction_);
+
+    connect(themeSystemAction_, &QAction::triggered, this, [this] {
+        selectThemeAction(Theme::System);
+        applyTheme(Theme::System, true);
+    });
+    connect(themeLightAction_, &QAction::triggered, this, [this] {
+        selectThemeAction(Theme::Light);
+        applyTheme(Theme::Light, true);
+    });
+    connect(themeDarkAction_, &QAction::triggered, this, [this] {
+        selectThemeAction(Theme::Dark);
+        applyTheme(Theme::Dark, true);
+    });
+
+    selectThemeAction(currentTheme_);
+    applyTheme(currentTheme_, false);
+}
+
+void MainWindow::changeRefreshInterval()
+{
+    bool ok = false;
+    const int ms = QInputDialog::getInt(this, tr("Refresh Interval"),
+                                        tr("Milliseconds:"),
+                                        currentIntervalMs_, 200, 5000, 50, &ok);
+    if (!ok) return;
+    currentIntervalMs_ = ms;
+    collector_->setInterval(ms);
+    QSettings().setValue("ui/refresh_ms", ms);
+    collector_->refreshNow();
+    statusBar()->showMessage(QString("Refresh interval set to %1 ms").arg(ms), 2000);
+}
+
+void MainWindow::selectThemeAction(Theme t)
+{
+    if (!themeGroup_) return;
+    if (themeSystemAction_) themeSystemAction_->setChecked(t == Theme::System);
+    if (themeLightAction_)  themeLightAction_->setChecked(t == Theme::Light);
+    if (themeDarkAction_)   themeDarkAction_->setChecked(t == Theme::Dark);
+}
+
+void MainWindow::applyTheme(Theme t, bool persist)
+{
+    currentTheme_ = t;
+
+    if (t == Theme::System) {
+        qApp->setPalette(QPalette());
+    } else if (t == Theme::Dark) {
+        QPalette pal;
+        pal.setColor(QPalette::Window, QColor(37,37,37));
+        pal.setColor(QPalette::WindowText, Qt::white);
+        pal.setColor(QPalette::Base, QColor(27,27,27));
+        pal.setColor(QPalette::AlternateBase, QColor(45,45,45));
+        pal.setColor(QPalette::Text, Qt::white);
+        pal.setColor(QPalette::Button, QColor(45,45,45));
+        pal.setColor(QPalette::ButtonText, Qt::white);
+        pal.setColor(QPalette::Highlight, QColor(0,122,204));
+        pal.setColor(QPalette::HighlightedText, Qt::white);
+        qApp->setPalette(pal);
+    } else { // Light
+        qApp->setPalette(QPalette());
+    }
+
+    if (persist)
+        QSettings().setValue("ui/theme", static_cast<int>(t));
+
+    retintCharts();
+}
+
+void MainWindow::retintCharts()
+{
+    const QPalette pal = qApp->palette();
+    if (cpuView_) cpuView_->retint(pal);
+    if (memView_) memView_->retint(pal);
+    if (diskView_) diskView_->retint(pal);
+    if (netView_) netView_->retint(pal);
 }
