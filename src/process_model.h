@@ -3,6 +3,8 @@
 #include <QtCore/QVector>
 #include <QtCore/QHash>
 #include <QtCore/QSet>
+#include <QtCore/QElapsedTimer>
+#include <QtCore/QPair>
 #include "platform_adapter.h"   // for ProcessInfo
 
 class ProcessModel : public QAbstractTableModel {
@@ -36,6 +38,8 @@ private:
 
     QVector<ProcessInfo> processes_;
     QHash<qint64, double> lastCpu_;
+    QHash<qint64, QPair<quint64, quint64>> prevIoBytes_;
+    QElapsedTimer tickTimer_;
     bool bypassEmaOnce_{false};
     static constexpr double kEmaAlpha_ = 0.6; // previous weight
 };

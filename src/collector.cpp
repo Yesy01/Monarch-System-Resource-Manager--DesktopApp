@@ -51,6 +51,11 @@ void Collector::refreshNow()
     tick();
 }
 
+void Collector::requestImmediateSample()
+{
+    tick();
+}
+
 void Collector::setLoggingEnabled(bool on)
 {
     logger_.setEnabled(on);

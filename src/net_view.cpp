@@ -11,10 +11,9 @@
 #include <QTableView>
 #include <QVBoxLayout>
 #include <QLabel>
+#include <QPainter>
 #include <algorithm>
 #include <cmath>
-
-#include <QPen>
 
 #include "chart_utils.h"
 #include "format.h"
@@ -27,13 +26,14 @@ NetView::NetView(QWidget* parent) : QWidget(parent)
     now_->setStyleSheet("font-weight:600;");
     lay->addWidget(now_);
 
-    chart_  = new QChart();
+    chart_ = new QChart();
     chart_->legend()->hide();
 
     series_ = new QLineSeries(this);
     series_->setName("Net KB/s (RX+TX)");
 
-    area_ = ChartsUtil::makeFilledSeries(series_, palette());
+    const bool dark = ChartsUtil::isDarkPalette(palette());
+    area_ = ChartsUtil::makeFilledSeries(series_, palette(), dark);
     chart_->addSeries(area_);
     chart_->addSeries(series_);
 
@@ -50,7 +50,10 @@ NetView::NetView(QWidget* parent) : QWidget(parent)
     area_->attachAxis(y_);
     series_->attachAxis(y_);
 
+    ChartsUtil::applyAxes(chart_, tr("time (s)"), tr("KB/s"), dark);
+
     view_ = new QChartView(chart_, this);
+    view_->setRenderHint(QPainter::Antialiasing);
     lay->addWidget(view_);
 
     model_ = new QStandardItemModel(0, 3, this);
@@ -119,13 +122,7 @@ void NetView::updateFrom(const SystemMetrics& m)
 void NetView::retint(const QPalette &pal)
 {
     if (!series_ || !area_) return;
-    QColor stroke = pal.highlight().color();
-    stroke.setAlpha(220);
-    QColor fill = stroke;
-    fill.setAlpha(60);
-    QPen pen(stroke);
-    pen.setWidthF(1.5);
-    series_->setPen(pen);
-    area_->setPen(Qt::NoPen);
-    area_->setBrush(fill);
+    const bool dark = ChartsUtil::isDarkPalette(pal);
+    ChartsUtil::recolorSeries(series_, area_, pal, dark);
+    ChartsUtil::applyAxes(chart_, tr("time (s)"), tr("KB/s"), dark);
 }

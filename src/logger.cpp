@@ -32,7 +32,7 @@ void Logger::write(double cpuPercent, quint64 memUsed, quint64 memTotal)
 {
     if (!enabled_)
         return;
-    maybeRotate(rotateThreshold_);
+    rotateIfNeeded();
     if (!headerWritten_)
         ensureHeader();
     const QString ts = QDateTime::currentDateTime().toString(Qt::ISODate);
@@ -41,19 +41,17 @@ void Logger::write(double cpuPercent, quint64 memUsed, quint64 memTotal)
     out_.flush();
 }
 
-void Logger::maybeRotate(qint64 maxBytes)
+void Logger::rotateIfNeeded()
 {
-    if (!file_.isOpen())
-        return;
-    if (file_.size() < maxBytes)
-        return;
+    if (!file_.isOpen()) return;
+    if (file_.size() < maxBytes_) return;
 
     out_.flush();
     const QString basePath = file_.fileName();
     file_.close();
 
-    const QString timestamp = QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss");
-    QFile::rename(basePath, basePath + '.' + timestamp);
+    QFile::remove(basePath + ".1");
+    QFile::rename(basePath, basePath + ".1");
 
     file_.setFileName(basePath);
     file_.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text);

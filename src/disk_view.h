@@ -21,6 +21,7 @@ public:
     explicit DiskView(QWidget *parent = nullptr);
     void updateFrom(const SystemMetrics &m);
     void retint(const QPalette &pal);
+    QChartView* chartView() const { return view_; }
 
 private:
     QChart      *chart_{};

@@ -1,5 +1,4 @@
 #include "disk_view.h"
-#include <QtCharts/QAreaSeries>
 #include <QtCharts/QChart>
 #include <QtCharts/QChartView>
 #include <QtCharts/QLineSeries>
@@ -11,13 +10,41 @@
 #include <QTableView>
 #include <QVBoxLayout>
 #include <QLabel>
+#include <QObject>
+#include <QPainter>
+#include <QFileInfo>
+#if defined(QT_FEATURE_storageinfo) && (QT_FEATURE_storageinfo > 0)
+#include <QStorageInfo>
+#endif
 #include <algorithm>
 #include <cmath>
 
-#include <QPen>
-
 #include "chart_utils.h"
 #include "format.h"
+
+namespace {
+
+QString prettyMountLabel(const QString& path)
+{
+#if defined(QT_FEATURE_storageinfo) && (QT_FEATURE_storageinfo > 0)
+    QStorageInfo info(path);
+    QString label = info.displayName();
+    if (label.isEmpty()) label = info.name();
+    if (label.isEmpty()) {
+        label = QFileInfo(path).fileName();
+        if (label.isEmpty() && path == QStringLiteral("/"))
+            label = QObject::tr("System");
+    }
+    return label;
+#else
+    QString label = QFileInfo(path).fileName();
+    if (label.isEmpty() && path == QStringLiteral("/"))
+        label = QObject::tr("System");
+    return label;
+#endif
+}
+
+} // namespace
 
 DiskView::DiskView(QWidget* parent) : QWidget(parent)
 {
@@ -31,9 +58,10 @@ DiskView::DiskView(QWidget* parent) : QWidget(parent)
     chart_->legend()->hide();
 
     series_ = new QLineSeries(this);
-    series_->setName("Disk KB/s (R+W)");
+    series_->setName(tr("Disk KB/s (R+W)"));
 
-    area_ = ChartsUtil::makeFilledSeries(series_, palette());
+    const bool dark = ChartsUtil::isDarkPalette(palette());
+    area_ = ChartsUtil::makeFilledSeries(series_, palette(), dark);
     chart_->addSeries(area_);
     chart_->addSeries(series_);
 
@@ -50,15 +78,18 @@ DiskView::DiskView(QWidget* parent) : QWidget(parent)
     area_->attachAxis(y_);
     series_->attachAxis(y_);
 
+    ChartsUtil::applyAxes(chart_, tr("time (s)"), tr("KB/s"), dark);
+
     view_ = new QChartView(chart_, this);
+    view_->setRenderHint(QPainter::Antialiasing);
     lay->addWidget(view_);
 
     model_ = new QStandardItemModel(0, 5, this);
-    model_->setHeaderData(0, Qt::Horizontal, "Device/Mount");
-    model_->setHeaderData(1, Qt::Horizontal, "Read KB/s");
-    model_->setHeaderData(2, Qt::Horizontal, "Write KB/s");
-    model_->setHeaderData(3, Qt::Horizontal, "Used");
-    model_->setHeaderData(4, Qt::Horizontal, "Total");
+    model_->setHeaderData(0, Qt::Horizontal, tr("Name"));
+    model_->setHeaderData(1, Qt::Horizontal, tr("Read KB/s"));
+    model_->setHeaderData(2, Qt::Horizontal, tr("Write KB/s"));
+    model_->setHeaderData(3, Qt::Horizontal, tr("Used"));
+    model_->setHeaderData(4, Qt::Horizontal, tr("Total"));
     table_ = new QTableView(this);
     table_->setModel(model_);
     table_->horizontalHeader()->setStretchLastSection(true);
@@ -101,7 +132,9 @@ void DiskView::updateFrom(const SystemMetrics& m)
     model_->setRowCount(m.disks.size());
     for (int i = 0; i < m.disks.size(); ++i) {
         const auto &d = m.disks[i];
-        model_->setData(model_->index(i, 0), d.name);
+        const QString label = prettyMountLabel(d.name);
+        model_->setData(model_->index(i, 0), label);
+        model_->setData(model_->index(i, 0), d.name, Qt::ToolTipRole);
 #if defined(Q_OS_MAC)
         const QString readText  = QStringLiteral("—");
         const QString writeText = QStringLiteral("—");
@@ -132,13 +165,7 @@ void DiskView::updateFrom(const SystemMetrics& m)
 void DiskView::retint(const QPalette &pal)
 {
     if (!series_ || !area_) return;
-    QColor stroke = pal.highlight().color();
-    stroke.setAlpha(220);
-    QColor fill = stroke;
-    fill.setAlpha(60);
-    QPen pen(stroke);
-    pen.setWidthF(1.5);
-    series_->setPen(pen);
-    area_->setPen(Qt::NoPen);
-    area_->setBrush(fill);
+    const bool dark = ChartsUtil::isDarkPalette(pal);
+    ChartsUtil::recolorSeries(series_, area_, pal, dark);
+    ChartsUtil::applyAxes(chart_, tr("time (s)"), tr("KB/s"), dark);
 }

@@ -1,5 +1,4 @@
 #include "mem_view.h"
-#include <QtCharts/QAreaSeries>
 #include <QtCharts/QChart>
 #include <QtCharts/QChartView>
 #include <QtCharts/QLineSeries>
@@ -11,7 +10,7 @@
 #include <QVBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
-#include <QPen>
+#include <QPainter>
 #include <algorithm>
 
 #include "chart_utils.h"
@@ -26,11 +25,12 @@ MemView::MemView(QWidget* parent) : QWidget(parent)
     lay->addWidget(headline_);
 
     series_ = new QLineSeries(this);
-    series_->setName("RAM used (GiB)");
+    series_->setName(tr("RAM used (GiB)"));
     chart_ = new QChart();
     chart_->legend()->hide();
 
-    area_ = ChartsUtil::makeFilledSeries(series_, palette());
+    const bool dark = ChartsUtil::isDarkPalette(palette());
+    area_ = ChartsUtil::makeFilledSeries(series_, palette(), dark);
     chart_->addSeries(area_);
     chart_->addSeries(series_);
 
@@ -42,7 +42,10 @@ MemView::MemView(QWidget* parent) : QWidget(parent)
     area_->attachAxis(y_);
     series_->attachAxis(x_);
     series_->attachAxis(y_);
-    lay->addWidget(new QChartView(chart_, this));
+    ChartsUtil::applyAxes(chart_, tr("time (s)"), tr("GiB used"), dark);
+    view_ = new QChartView(chart_, this);
+    view_->setRenderHint(QPainter::Antialiasing);
+    lay->addWidget(view_);
 
     model_ = new QStandardItemModel(0, 3, this);
     model_->setHeaderData(0, Qt::Horizontal, "Type");
@@ -101,13 +104,7 @@ void MemView::updateFrom(const SystemMetrics& m)
 void MemView::retint(const QPalette &pal)
 {
     if (!series_ || !area_) return;
-    QColor stroke = pal.highlight().color();
-    stroke.setAlpha(220);
-    QColor fill = stroke;
-    fill.setAlpha(60);
-    QPen pen(stroke);
-    pen.setWidthF(1.5);
-    series_->setPen(pen);
-    area_->setPen(Qt::NoPen);
-    area_->setBrush(fill);
+    const bool dark = ChartsUtil::isDarkPalette(pal);
+    ChartsUtil::recolorSeries(series_, area_, pal, dark);
+    ChartsUtil::applyAxes(chart_, tr("time (s)"), tr("GiB used"), dark);
 }

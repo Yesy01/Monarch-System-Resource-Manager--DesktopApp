@@ -6,17 +6,15 @@
 #include <QStandardItemModel>
 #include <QTableView>
 #include <QVBoxLayout>
+#include <QPainter>
 
 #include <algorithm>
 
 // Qt Charts headers (must be included BEFORE using the types)
-#include <QtCharts/QAreaSeries>
 #include <QtCharts/QChart>
 #include <QtCharts/QChartView>
 #include <QtCharts/QLineSeries>
 #include <QtCharts/QValueAxis>
-
-#include <QPen>
 
 #include "chart_utils.h"
 
@@ -26,9 +24,10 @@ CpuView::CpuView(QWidget* parent) : QWidget(parent)
     chart_->legend()->hide();
 
     series_ = new QLineSeries(this);
-    series_->setName("CPU %");
+    series_->setName(tr("CPU %"));
 
-    area_ = ChartsUtil::makeFilledSeries(series_, palette());
+    const bool dark = ChartsUtil::isDarkPalette(palette());
+    area_ = ChartsUtil::makeFilledSeries(series_, palette(), dark);
     chart_->addSeries(area_);
     chart_->addSeries(series_);
 
@@ -45,9 +44,12 @@ CpuView::CpuView(QWidget* parent) : QWidget(parent)
     area_->attachAxis(y_);
     series_->attachAxis(y_);
 
+    ChartsUtil::applyAxes(chart_, tr("time (s)"), tr("CPU (%)"), dark);
+
     auto* lay  = new QVBoxLayout(this);
-    auto* view = new QChartView(chart_, this);
-    lay->addWidget(view);
+    view_ = new QChartView(chart_, this);
+    view_->setRenderHint(QPainter::Antialiasing);
+    lay->addWidget(view_);
 
     model_ = new QStandardItemModel(0, 2, this);
     model_->setHeaderData(0, Qt::Horizontal, "Core");
@@ -86,7 +88,9 @@ void CpuView::updateFrom(const SystemMetrics& m)
     for (int i = 0; i < cores; ++i) {
         model_->setData(model_->index(i, 0), QString("Core %1").arg(i));
         model_->setData(model_->index(i, 1), QString::number(m.cpuPerCore[i], 'f', 1));
-        model_->setData(model_->index(i, 1), Qt::AlignRight, Qt::TextAlignmentRole);
+        model_->setData(model_->index(i, 1),
+                        QVariant::fromValue(Qt::Alignment(Qt::AlignRight | Qt::AlignVCenter)),
+                        Qt::TextAlignmentRole);
     }
     if (table_) table_->setVisible(cores > 0);
 }
@@ -94,13 +98,7 @@ void CpuView::updateFrom(const SystemMetrics& m)
 void CpuView::retint(const QPalette &pal)
 {
     if (!series_ || !area_) return;
-    QColor stroke = pal.highlight().color();
-    stroke.setAlpha(220);
-    QColor fill = stroke;
-    fill.setAlpha(60);
-    QPen pen(stroke);
-    pen.setWidthF(1.5);
-    series_->setPen(pen);
-    area_->setPen(Qt::NoPen);
-    area_->setBrush(fill);
+    const bool dark = ChartsUtil::isDarkPalette(pal);
+    ChartsUtil::recolorSeries(series_, area_, pal, dark);
+    ChartsUtil::applyAxes(chart_, tr("time (s)"), tr("CPU (%)"), dark);
 }

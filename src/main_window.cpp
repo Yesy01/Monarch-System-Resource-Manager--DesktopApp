@@ -23,8 +23,25 @@
 #include <QStyleFactory>
 #include <QSignalBlocker>
 #include <QColor>
+#include <csignal>
+#include <cerrno>
+#include <cstring>
+#if defined(Q_OS_UNIX)
+#include <unistd.h>
+#endif
+
+#include <QtCharts/QAreaSeries>
+#include <QtCharts/QChart>
+#include <QtCharts/QChartView>
+#include <QtCharts/QLineSeries>
+#include <QtCharts/QValueAxis>
 
 #include "format.h"
+#include "chart_utils.h"
+
+#ifdef QT_CHARTS_USE_NAMESPACE
+QT_CHARTS_USE_NAMESPACE
+#endif
 
 namespace {
 
@@ -79,38 +96,34 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
 
     // CPU tab
     {
-        auto *tab = new QWidget(this);
-        auto *lay = new QVBoxLayout(tab);
-        cpuView_ = new CpuView(tab);
+        cpuTab_ = new QWidget(this);
+        auto *lay = new QVBoxLayout(cpuTab_);
+        cpuView_ = new CpuView(cpuTab_);
         lay->addWidget(cpuView_);
-        tabs_->addTab(tab, "CPU");
     }
 
     // Memory tab
     {
-        auto *tab = new QWidget(this);
-        auto *lay = new QVBoxLayout(tab);
-        memView_ = new MemView(tab);
+        memTab_ = new QWidget(this);
+        auto *lay = new QVBoxLayout(memTab_);
+        memView_ = new MemView(memTab_);
         lay->addWidget(memView_);
-        tabs_->addTab(tab, "Memory");
     }
 
     // Disk tab
     {
-        auto *tab = new QWidget(this);
-        auto *lay = new QVBoxLayout(tab);
-        diskView_ = new DiskView(tab);
+        diskTab_ = new QWidget(this);
+        auto *lay = new QVBoxLayout(diskTab_);
+        diskView_ = new DiskView(diskTab_);
         lay->addWidget(diskView_);
-        tabs_->addTab(tab, "Disk");
     }
 
     // Network tab
     {
-        auto *tab = new QWidget(this);
-        auto *lay = new QVBoxLayout(tab);
-        netView_ = new NetView(tab);
+        netTab_ = new QWidget(this);
+        auto *lay = new QVBoxLayout(netTab_);
+        netView_ = new NetView(netTab_);
         lay->addWidget(netView_);
-        tabs_->addTab(tab, "Network");
     }
 
     // Processes tab
@@ -201,23 +214,39 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
         pv->addWidget(roleTabs_);
 
         // restore last-selected tab
-        QSettings settings;
-        const int savedIndex = settings.value("proc/lastRoleTab", 0).toInt();
+        const int savedIndex = settings.value("ui/procSubTab", 0).toInt();
         roleTabs_->setCurrentIndex(qBound(0, savedIndex, roleTabs_->count() - 1));
         connect(roleTabs_, &QTabWidget::currentChanged, this, [](int idx){
-            QSettings().setValue("proc/lastRoleTab", idx);
+            QSettings().setValue("ui/procSubTab", idx);
         });
     }
-    tabs_->addTab(processesTab_, "Processes");
-
-    // Performance tab
     {
-        auto *perfTab = new QWidget(this);
-        auto *perfLayout = new QVBoxLayout(perfTab);
-        perfView_ = new PerfView(perfTab);
+        perfTab_ = new QWidget(this);
+        auto *perfLayout = new QVBoxLayout(perfTab_);
+        perfView_ = new PerfView(perfTab_);
         perfLayout->addWidget(perfView_);
-        tabs_->addTab(perfTab, "Performance");
     }
+
+    tabs_->clear();
+    tabs_->addTab(processesTab_, tr("Processes"));
+    tabs_->addTab(perfTab_,      tr("Performance"));
+    tabs_->addTab(cpuTab_,       tr("CPU"));
+    tabs_->addTab(memTab_,       tr("Memory"));
+    tabs_->addTab(diskTab_,      tr("Disk"));
+    tabs_->addTab(netTab_,       tr("Network"));
+
+    allChartViews_.clear();
+    if (cpuView_)  allChartViews_.append(cpuView_->chartView());
+    if (memView_)  allChartViews_.append(memView_->chartView());
+    if (diskView_) allChartViews_.append(diskView_->chartView());
+    if (netView_)  allChartViews_.append(netView_->chartView());
+    if (perfView_) perfView_->forEachChartView([&](QChartView* view){ if (view) allChartViews_.append(view); });
+
+    const int lastTab = settings.value("ui/lastMainTab", 0).toInt();
+    tabs_->setCurrentIndex(qBound(0, lastTab, tabs_->count() - 1));
+    connect(tabs_, &QTabWidget::currentChanged, this, [](int idx){
+        QSettings().setValue("ui/lastMainTab", idx);
+    });
 
     buildMenus();
 
@@ -252,39 +281,29 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     if (perfView_) // initial state
         perfView_->setActive(tabs_->tabText(tabs_->currentIndex()) == "Performance");
 
-    // Status bar small metrics + platform hint
     cpuLabel_ = new QLabel("CPU: --", this);
     memLabel_ = new QLabel("Mem: -- / --", this);
-    statusBar()->addPermanentWidget(cpuLabel_);
-    statusBar()->addPermanentWidget(memLabel_);
-#if defined(Q_OS_MAC)
-    statusBar()->showMessage("macOS adapter (tick-delta CPU)");
-#elif defined(Q_OS_LINUX)
-    statusBar()->showMessage("Linux adapter (/proc + ps)");
-#elif defined(Q_OS_WIN)
-    statusBar()->showMessage("Windows adapter (PowerShell fast path)");
-#else
-    statusBar()->showMessage("Generic adapter (minimal)");
-#endif
+    if (statusBar()) {
+        statusBar()->addPermanentWidget(cpuLabel_);
+        statusBar()->addPermanentWidget(memLabel_);
+        statusBar()->hide();
+    }
 
     // Start sampling
     collector_->start(currentIntervalMs_);
-
-    // Make Processes the initial tab
-    tabs_->setCurrentWidget(processesTab_);
 
     // Optional: default sort by CPU desc on both tables
     appsTable_->sortByColumn(ProcessModel::Cpu, Qt::DescendingOrder);
     bgTable_->sortByColumn(ProcessModel::Cpu, Qt::DescendingOrder);
 
     // Shortcuts
-    auto *delShortcut = new QShortcut(QKeySequence::Delete, processesTab_);
-    connect(delShortcut, &QShortcut::activated, this, &MainWindow::onTerminateSelected);
+    auto *delShortcut = new QShortcut(QKeySequence::Delete, this);
+    connect(delShortcut, &QShortcut::activated, this, [this]{ terminateSelectedProcess(); });
 
-    auto *refreshShortcut = new QShortcut(QKeySequence(Qt::Key_R), processesTab_);
+    auto *refreshShortcut = new QShortcut(QKeySequence(Qt::Key_R), this);
     connect(refreshShortcut, &QShortcut::activated, this, [this]{
         if (model_) model_->bypassNextSmoothing();
-        collector_->refreshNow();
+        if (collector_) collector_->requestImmediateSample();
     });
 }
 
@@ -325,6 +344,32 @@ qint64 MainWindow::selectedPid() const
     return model_ ? model_->pidAt(srcIdx.row()) : -1;
 }
 
+void MainWindow::terminateSelectedProcess()
+{
+    const qint64 pid = selectedPid();
+    if (pid <= 0)
+        return;
+
+#if defined(Q_OS_UNIX)
+    if (::kill(static_cast<pid_t>(pid), SIGTERM) != 0) {
+        const QString err = QString::fromLocal8Bit(std::strerror(errno));
+        QMessageBox::warning(this, tr("Terminate failed"),
+                             tr("Could not terminate PID %1: %2").arg(pid).arg(err));
+        return;
+    }
+#else
+    QString err;
+    if (!collector_->terminateWithTimeout(pid, 1500, &err)) {
+        QMessageBox::warning(this, tr("Terminate failed"),
+                             tr("Could not terminate PID %1: %2").arg(pid).arg(err));
+        return;
+    }
+#endif
+
+    QMessageBox::information(this, tr("Terminate sent"),
+                             tr("Sent SIGTERM to PID %1").arg(pid));
+}
+
 void MainWindow::onTableContextMenu(const QPoint &pos)
 {
     // Determine which table sent the signal
@@ -347,17 +392,7 @@ void MainWindow::onTerminateSelected()
         QString("Send SIGTERM to PID %1? (Graceful attempt)").arg(pid),
         QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
     if (ret != QMessageBox::Yes) return;
-
-    QString err;
-    if (!collector_->terminateWithTimeout(pid, 1500, &err))
-    {
-        statusBar()->showMessage(QString("Failed to terminate %1: %2").arg(pid).arg(err), 4000);
-        QMessageBox::warning(this, "Terminate failed",
-                             QString("Could not terminate PID %1\n%2").arg(pid).arg(err));
-        return;
-    }
-
-    statusBar()->showMessage(QString("Sent SIGTERM to %1").arg(pid), 2000);
+    terminateSelectedProcess();
 }
 
 void MainWindow::buildMenus()
@@ -373,7 +408,8 @@ void MainWindow::buildMenus()
         loggingEnabled_ = on;
         collector_->setLoggingEnabled(on);
         QSettings().setValue("logging/enabled", on);
-        statusBar()->showMessage(on ? tr("Logging enabled") : tr("Logging disabled"), 2000);
+        if (statusBar())
+            statusBar()->showMessage(on ? tr("Logging enabled") : tr("Logging disabled"), 2000);
     });
     if (loggingAction_)
     {
@@ -433,7 +469,8 @@ void MainWindow::changeRefreshInterval()
     collector_->setInterval(ms);
     QSettings().setValue("ui/refresh_ms", ms);
     collector_->refreshNow();
-    statusBar()->showMessage(QString("Refresh interval set to %1 ms").arg(ms), 2000);
+    if (statusBar())
+        statusBar()->showMessage(QString("Refresh interval set to %1 ms").arg(ms), 2000);
 }
 
 void MainWindow::selectThemeAction(Theme t)
@@ -448,35 +485,60 @@ void MainWindow::applyTheme(Theme t, bool persist)
 {
     currentTheme_ = t;
 
-    if (t == Theme::System) {
-        qApp->setPalette(QPalette());
-    } else if (t == Theme::Dark) {
-        QPalette pal;
-        pal.setColor(QPalette::Window, QColor(37,37,37));
-        pal.setColor(QPalette::WindowText, Qt::white);
-        pal.setColor(QPalette::Base, QColor(27,27,27));
-        pal.setColor(QPalette::AlternateBase, QColor(45,45,45));
-        pal.setColor(QPalette::Text, Qt::white);
-        pal.setColor(QPalette::Button, QColor(45,45,45));
-        pal.setColor(QPalette::ButtonText, Qt::white);
-        pal.setColor(QPalette::Highlight, QColor(0,122,204));
-        pal.setColor(QPalette::HighlightedText, Qt::white);
-        qApp->setPalette(pal);
-    } else { // Light
-        qApp->setPalette(QPalette());
+    QPalette paletteToApply;
+    if (t == Theme::Dark) {
+        paletteToApply.setColor(QPalette::Window, QColor(QStringLiteral("#202124")));
+        paletteToApply.setColor(QPalette::Base,   QColor(QStringLiteral("#2a2b2e")));
+        paletteToApply.setColor(QPalette::AlternateBase, QColor(QStringLiteral("#303135")));
+        paletteToApply.setColor(QPalette::Text,   QColor(QStringLiteral("#e8eaed")));
+        paletteToApply.setColor(QPalette::ButtonText, QColor(QStringLiteral("#e8eaed")));
+        paletteToApply.setColor(QPalette::WindowText, QColor(QStringLiteral("#e8eaed")));
+        paletteToApply.setColor(QPalette::Highlight,  QColor(QStringLiteral("#8ab4f8")));
+        paletteToApply.setColor(QPalette::HighlightedText, QColor(QStringLiteral("#202124")));
+    } else if (t == Theme::Light) {
+        paletteToApply.setColor(QPalette::Window, QColor(QStringLiteral("#f7f7f7")));
+        paletteToApply.setColor(QPalette::Base,   QColor(QStringLiteral("#ffffff")));
+        paletteToApply.setColor(QPalette::AlternateBase, QColor(QStringLiteral("#f0f0f0")));
+        paletteToApply.setColor(QPalette::Text,   QColor(QStringLiteral("#202124")));
+        paletteToApply.setColor(QPalette::ButtonText, QColor(QStringLiteral("#202124")));
+        paletteToApply.setColor(QPalette::WindowText, QColor(QStringLiteral("#202124")));
+        paletteToApply.setColor(QPalette::Highlight,  QColor(QStringLiteral("#1a73e8")));
+        paletteToApply.setColor(QPalette::HighlightedText, QColor(QStringLiteral("#ffffff")));
+    } else { // System
+        paletteToApply = QPalette();
     }
+    qApp->setPalette(paletteToApply);
+
+    const bool dark = (t == Theme::Dark);
+    const QPalette pal = this->palette();
+
+    auto recolor = [&](QChartView* view) {
+        if (!view)
+            return;
+        auto* chart = view->chart();
+        if (!chart)
+            return;
+
+        for (auto* series : chart->series()) {
+            if (auto* area = qobject_cast<QAreaSeries*>(series)) {
+                auto* upper = qobject_cast<QLineSeries*>(area->upperSeries());
+                ChartsUtil::recolorSeries(upper, area, pal, dark);
+            } else if (auto* line = qobject_cast<QLineSeries*>(series)) {
+                ChartsUtil::recolorSeries(line, nullptr, pal, dark);
+            }
+        }
+
+        const auto* axisX = ChartsUtil::firstAxis(chart, Qt::Horizontal);
+        const auto* axisY = ChartsUtil::firstAxis(chart, Qt::Vertical);
+        ChartsUtil::applyAxes(chart,
+                              axisX ? axisX->titleText() : QString(),
+                              axisY ? axisY->titleText() : QString(),
+                              dark);
+    };
+
+    for (auto* view : allChartViews_)
+        recolor(view);
 
     if (persist)
         QSettings().setValue("ui/theme", static_cast<int>(t));
-
-    retintCharts();
-}
-
-void MainWindow::retintCharts()
-{
-    const QPalette pal = qApp->palette();
-    if (cpuView_) cpuView_->retint(pal);
-    if (memView_) memView_->retint(pal);
-    if (diskView_) diskView_->retint(pal);
-    if (netView_) netView_->retint(pal);
 }

@@ -2,7 +2,40 @@
 #include <QtCore/QRegularExpression>
 #include <QtCore/QVariant>
 
+#if defined(Q_OS_MAC)
+#  include <libproc.h>
+#  include <sys/resource.h>
+#endif
+
 #include "format.h"
+
+namespace {
+
+static bool readPidDiskIO(int pid, quint64& outRead, quint64& outWrite)
+{
+#if defined(Q_OS_MAC)
+#  if defined(RUSAGE_INFO_V4)
+    rusage_info_v4 ri{};
+    if (proc_pid_rusage(pid, RUSAGE_INFO_V4, reinterpret_cast<rusage_info_t*>(&ri)) == 0) {
+        outRead  = ri.ri_diskio_bytesread;
+        outWrite = ri.ri_diskio_byteswritten;
+        return true;
+    }
+#  endif
+#  if defined(RUSAGE_INFO_V2)
+    rusage_info_v2 ri2{};
+    if (proc_pid_rusage(pid, RUSAGE_INFO_V2, reinterpret_cast<rusage_info_t*>(&ri2)) == 0) {
+        outRead  = ri2.ri_diskio_bytesread;
+        outWrite = ri2.ri_diskio_byteswritten;
+        return true;
+    }
+#  endif
+#endif
+    outRead = outWrite = 0;
+    return false;
+}
+
+} // namespace
 
 ProcessModel::ProcessModel(QObject *parent) : QAbstractTableModel(parent) {}
 
@@ -84,9 +117,9 @@ QVariant ProcessModel::data(const QModelIndex &index, int role) const
         case Mem:
             return static_cast<qulonglong>(p.memBytes);
         case Disk:
-            return 0.0; // per-process I/O pending
+            return p.diskKBps;
         case Net:
-            return 0.0; // per-process I/O pending
+            return p.netKBps;
         case State:
             return p.state;
         }
@@ -107,9 +140,13 @@ QVariant ProcessModel::data(const QModelIndex &index, int role) const
         case Mem:
             return fmtMiB(p.memBytes);
         case Disk:
-            return "—";
+            return fmtKBps(p.diskKBps);
         case Net:
-            return "—";
+#if defined(Q_OS_MAC)
+            return QStringLiteral("—");
+#else
+            return fmtKBps(p.netKBps);
+#endif
         case State:
             return p.state;
         }
@@ -133,7 +170,11 @@ QVariant ProcessModel::data(const QModelIndex &index, int role) const
         case Disk:
             return QStringLiteral("Disk throughput (KB/s)");
         case Net:
+#if defined(Q_OS_MAC)
+            return QStringLiteral("Per-process network not available on macOS (MVP)");
+#else
             return QStringLiteral("Network throughput (KB/s)");
+#endif
         default:
             return {};
         }
@@ -148,6 +189,12 @@ void ProcessModel::setProcesses(const QVector<ProcessInfo> &in)
     QSet<qint64> seen;
     seen.reserve(merged.size());
 
+#if defined(Q_OS_MAC)
+    if (!tickTimer_.isValid())
+        tickTimer_.start();
+    const double intervalSecs = qMax<qint64>(1, tickTimer_.restart()) / 1000.0;
+#endif
+
     for (auto &p : merged)
     {
         const double cpuNow = p.cpuPercent;
@@ -159,6 +206,23 @@ void ProcessModel::setProcesses(const QVector<ProcessInfo> &in)
         }
         lastCpu_[p.pid] = smooth;
         p.cpuPercent = smooth;
+
+#if defined(Q_OS_MAC)
+        quint64 readBytes = 0;
+        quint64 writeBytes = 0;
+        double diskKBps = 0.0;
+        if (readPidDiskIO(static_cast<int>(p.pid), readBytes, writeBytes)) {
+            const auto prev = prevIoBytes_.value(p.pid, qMakePair(readBytes, writeBytes));
+            const qint64 delta = static_cast<qint64>((readBytes + writeBytes) - (prev.first + prev.second));
+            if (delta > 0 && intervalSecs > 0.0)
+                diskKBps = static_cast<double>(delta) / 1024.0 / intervalSecs;
+            prevIoBytes_.insert(p.pid, qMakePair(readBytes, writeBytes));
+        } else {
+            prevIoBytes_.remove(p.pid);
+        }
+        p.diskKBps = diskKBps;
+        p.netKBps = 0.0;
+#endif
         seen.insert(p.pid);
     }
     bypassEmaOnce_ = false;
@@ -171,6 +235,15 @@ void ProcessModel::setProcesses(const QVector<ProcessInfo> &in)
         else
             ++it;
     }
+#if defined(Q_OS_MAC)
+    for (auto it = prevIoBytes_.begin(); it != prevIoBytes_.end(); )
+    {
+        if (!seen.contains(it.key()))
+            it = prevIoBytes_.erase(it);
+        else
+            ++it;
+    }
+#endif
 
     beginResetModel();
     processes_ = std::move(merged);

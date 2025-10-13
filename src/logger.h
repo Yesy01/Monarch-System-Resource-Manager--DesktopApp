@@ -20,11 +20,11 @@ public:
 
 private:
     void ensureHeader();
-    void maybeRotate(qint64 maxBytes);
+    void rotateIfNeeded();
 
     QFile file_;
     QTextStream out_;
     bool headerWritten_{false};
     bool enabled_{true};
-    qint64 rotateThreshold_{8 * 1024 * 1024}; // 8 MB
+    const qint64 maxBytes_{10 * 1024 * 1024}; // 10 MB
 };

@@ -21,9 +21,11 @@ public:
     explicit MemView(QWidget *parent = nullptr);
     void updateFrom(const SystemMetrics &m);
     void retint(const QPalette &pal);
+    QChartView* chartView() const { return view_; }
 
 private:
     QChart      *chart_{};
+    QChartView  *view_{};
     QLineSeries *series_{};
     QAreaSeries *area_{};
     QValueAxis  *x_{};

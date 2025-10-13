@@ -20,6 +20,9 @@ public:
     void setInterval(int ms);
     int interval() const;
 
+public Q_SLOTS:
+    void requestImmediateSample();
+
 Q_SIGNALS:
     void metricsReady(const SystemMetrics &m);
     void processesReady(const QVector<ProcessInfo> &list);

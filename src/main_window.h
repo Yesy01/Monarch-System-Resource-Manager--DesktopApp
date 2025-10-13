@@ -17,6 +17,7 @@ class QSortFilterProxyModel;
 class QMenu;
 class QAction;
 class QActionGroup;
+class QChartView;
 
 #include "platform_adapter.h" // for SystemMetrics, ProcessInfo
 #include "process_model.h"    // ProcessModel
@@ -42,12 +43,17 @@ private:
     qint64 selectedPid() const;
     void applyTheme(Theme t, bool persist = false);
     void selectThemeAction(Theme t);
-    void retintCharts();
     void buildMenus();
     void buildThemeMenu(QMenu *viewMenu);
+    void terminateSelectedProcess();
 
     QTabWidget *tabs_{};
     QWidget *processesTab_{};
+    QWidget *perfTab_{};
+    QWidget *cpuTab_{};
+    QWidget *memTab_{};
+    QWidget *diskTab_{};
+    QWidget *netTab_{};
     QLineEdit *search_{};
     QTableView *table_{};
     QLabel *cpuLabel_{};
@@ -79,4 +85,6 @@ private:
     QAction *themeLightAction_{};
     QAction *themeDarkAction_{};
     QActionGroup *themeGroup_{};
+
+    QVector<QChartView*> allChartViews_;
 };
