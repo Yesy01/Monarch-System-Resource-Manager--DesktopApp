@@ -63,7 +63,7 @@ private:
     QLabel *topMem_{};
 
     ProcessModel *model_{};
-    QSortFilterProxyModel *proxy_{};
+    QSortFilterProxyModel *searchProxy_{};
     PerfView *perfView_{};
     Collector *collector_{};
     CpuView *cpuView_{};

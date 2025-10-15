@@ -35,3 +35,10 @@ set_target_properties(monarch PROPERTIES MACOSX_BUNDLE FALSE)
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|AppleClang|GNU")
   target_compile_options(monarch PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+
+option(ENABLE_TESTS "Build unit tests" ON)
+
+if(ENABLE_TESTS AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+  enable_testing()
+  add_subdirectory(tests)
+endif()

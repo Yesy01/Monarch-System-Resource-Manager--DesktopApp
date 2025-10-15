@@ -578,7 +578,8 @@ QVector<ProcessInfo> PlatformAdapter::listProcesses() const
                           exe.startsWith("/Applications/") ||
                           exe.startsWith(QDir::homePath() + "/Applications/");
         bool isApp = hasTTY || inAppsPath;
-        out.push_back(ProcessInfo{pid, name, cpu, rssKB*1024ULL, state, 0.0, 0.0, isApp});
+        out.push_back(ProcessInfo{pid, name, cpu, rssKB*1024ULL, state,
+                                  0.0, 0.0, 0.0, 0.0, isApp});
     }
 #elif defined(Q_OS_WIN)
     QProcess p;
@@ -594,7 +595,8 @@ QVector<ProcessInfo> PlatformAdapter::listProcesses() const
         qint64 pid = parts[0].toLongLong(&okPid);
         quint64 ws = parts.last().toULongLong(&okWs);
         QString name = parts.mid(1, parts.size()-2).join(" ");
-        if (okPid && okWs) out.push_back(ProcessInfo{pid, name, 0.0, ws, QString(), 0.0, 0.0, false});
+        if (okPid && okWs) out.push_back(ProcessInfo{pid, name, 0.0, ws, QString(),
+                                                     0.0, 0.0, 0.0, 0.0, false});
     }
 #endif
     return out;

@@ -55,24 +55,6 @@ public:
     }
 };
 
-// Proxy that splits apps vs background using ProcessModel::IsAppRole
-class AppKindProxy : public QSortFilterProxyModel {
-public:
-    explicit AppKindProxy(bool wantApps, QObject *parent = nullptr)
-        : QSortFilterProxyModel(parent), wantApps_(wantApps) {}
-
-protected:
-    bool filterAcceptsRow(int srcRow, const QModelIndex &srcParent) const override {
-        if (!sourceModel()) return true;
-        const QModelIndex idx = sourceModel()->index(srcRow, ProcessModel::Name, srcParent);
-        const bool isApp = sourceModel()->data(idx, ProcessModel::IsAppRole).toBool();
-        return wantApps_ ? isApp : !isApp;
-    }
-
-private:
-    bool wantApps_;
-};
-
 } // namespace
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
@@ -160,16 +142,24 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
         // Model & proxies
         model_ = new ProcessModel(this);
 
-        appsProxy_ = new AppKindProxy(/*wantApps*/ true, this);
-        appsProxy_->setSourceModel(model_);
+        searchProxy_ = new QSortFilterProxyModel(this);
+        searchProxy_->setSourceModel(model_);
+        searchProxy_->setFilterCaseSensitivity(Qt::CaseInsensitive);
+        searchProxy_->setFilterKeyColumn(-1);
+        searchProxy_->setSortRole(ProcessModel::SortRole);
+
+        appsProxy_ = new QSortFilterProxyModel(this);
+        appsProxy_->setSourceModel(searchProxy_);
+        appsProxy_->setFilterRole(ProcessModel::IsAppRole);
         appsProxy_->setFilterCaseSensitivity(Qt::CaseInsensitive);
-        appsProxy_->setFilterKeyColumn(-1);
+        appsProxy_->setFilterRegularExpression(QRegularExpression(QStringLiteral("^true$"), QRegularExpression::CaseInsensitiveOption));
         appsProxy_->setSortRole(ProcessModel::SortRole);
 
-        bgProxy_ = new AppKindProxy(/*wantApps*/ false, this);
-        bgProxy_->setSourceModel(model_);
+        bgProxy_ = new QSortFilterProxyModel(this);
+        bgProxy_->setSourceModel(searchProxy_);
+        bgProxy_->setFilterRole(ProcessModel::IsAppRole);
         bgProxy_->setFilterCaseSensitivity(Qt::CaseInsensitive);
-        bgProxy_->setFilterKeyColumn(-1);
+        bgProxy_->setFilterRegularExpression(QRegularExpression(QStringLiteral("^false$"), QRegularExpression::CaseInsensitiveOption));
         bgProxy_->setSortRole(ProcessModel::SortRole);
 
         auto makeTable = [&](QAbstractItemModel *m) {
@@ -187,16 +177,18 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
             tv->setColumnWidth(ProcessModel::PID, 90);
             tv->setColumnWidth(ProcessModel::Cpu, 90);
             tv->setColumnWidth(ProcessModel::Mem, 120);
-            tv->setColumnWidth(ProcessModel::Disk, 110);
+            tv->setColumnWidth(ProcessModel::DiskRead, 110);
+            tv->setColumnWidth(ProcessModel::DiskWrite, 110);
             tv->setColumnWidth(ProcessModel::Net, 120);
 
             // right-align numeric columns
             auto *num = new RightAlignDelegate(tv);
             tv->setItemDelegateForColumn(ProcessModel::PID,  num);
             tv->setItemDelegateForColumn(ProcessModel::Cpu,  num);
-            tv->setItemDelegateForColumn(ProcessModel::Mem,  num);
-            tv->setItemDelegateForColumn(ProcessModel::Disk, num);
-            tv->setItemDelegateForColumn(ProcessModel::Net,  num);
+            tv->setItemDelegateForColumn(ProcessModel::Mem,       num);
+            tv->setItemDelegateForColumn(ProcessModel::DiskRead,  num);
+            tv->setItemDelegateForColumn(ProcessModel::DiskWrite, num);
+            tv->setItemDelegateForColumn(ProcessModel::Net,       num);
 
             connect(tv, &QTableView::customContextMenuRequested,
                     this, &MainWindow::onTableContextMenu);
@@ -269,8 +261,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     connect(search_, &QLineEdit::textChanged, this, [this](const QString &t){
         const QRegularExpression rx(QRegularExpression::escape(t),
                                     QRegularExpression::CaseInsensitiveOption);
-        appsProxy_->setFilterRegularExpression(rx);
-        bgProxy_->setFilterRegularExpression(rx);
+        searchProxy_->setFilterRegularExpression(rx);
     });
 
     // PerfView active only when visible

@@ -3,14 +3,13 @@
 #include <QtCore/QVector>
 #include <QtCore/QHash>
 #include <QtCore/QSet>
-#include <QtCore/QElapsedTimer>
 #include <QtCore/QPair>
 #include "platform_adapter.h"   // for ProcessInfo
 
 class ProcessModel : public QAbstractTableModel {
     Q_OBJECT
 public:
-    enum Col { Name=0, PID, Cpu, Mem, Disk, Net, State, COUNT };
+    enum Col { Name=0, PID, Cpu, Mem, DiskRead, DiskWrite, Net, State, COUNT };
     enum Roles { SortRole = Qt::UserRole, IsAppRole = Qt::UserRole + 1 };
 
     explicit ProcessModel(QObject* parent=nullptr);
@@ -38,8 +37,10 @@ private:
 
     QVector<ProcessInfo> processes_;
     QHash<qint64, double> lastCpu_;
+#if defined(Q_OS_MAC)
     QHash<qint64, QPair<quint64, quint64>> prevIoBytes_;
-    QElapsedTimer tickTimer_;
+    QHash<qint64, qint64> prevIoTimeMs_;
+#endif
     bool bypassEmaOnce_{false};
     static constexpr double kEmaAlpha_ = 0.6; // previous weight
 };

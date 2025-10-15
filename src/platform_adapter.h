@@ -5,6 +5,7 @@
 #include <QtCore/QHash>
 #include <QtCore/QElapsedTimer>
 #include <QtCore/QPair>
+#include <utility>
 
 // Forward declarations for macOS-only types (implementation .cpp must include
 // the proper system headers when compiled on macOS).
@@ -58,10 +59,28 @@ struct ProcessInfo {
     QString name;
     double  cpuPercent{0.0};
     quint64 memBytes{0};
-    QString state;          // e.g. "R", "S"
-    double  diskKBps{0.0};  // placeholder; optional
-    double  netKBps{0.0};   // placeholder; optional
-    bool    isApp{false};   // heuristic classification
+    QString state;              // e.g. "R", "S"
+    double  diskReadKBps{0.0};
+    double  diskWriteKBps{0.0};
+    double  diskKBps{0.0};      // aggregate (read + write)
+    double  netKBps{0.0};       // placeholder; optional
+    bool    isApp{false};       // heuristic classification
+
+    ProcessInfo() = default;
+    ProcessInfo(qint64 p, QString n, double cpu, quint64 mem,
+                QString st, double read = 0.0, double write = 0.0,
+                double agg = 0.0, double net = 0.0, bool app = false)
+        : pid(p),
+          name(std::move(n)),
+          cpuPercent(cpu),
+          memBytes(mem),
+          state(std::move(st)),
+          diskReadKBps(read),
+          diskWriteKBps(write),
+          diskKBps(agg),
+          netKBps(net),
+          isApp(app)
+    {}
 };
 
 // ---------- CPU tick storage for deltas ----------
