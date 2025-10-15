@@ -23,12 +23,8 @@
 #include <QStyleFactory>
 #include <QSignalBlocker>
 #include <QColor>
-#include <csignal>
-#include <cerrno>
-#include <cstring>
-#if defined(Q_OS_UNIX)
-#include <unistd.h>
-#endif
+#include <QStringList>
+#include <utility>
 
 #include <QtCharts/QAreaSeries>
 #include <QtCharts/QChart>
@@ -287,10 +283,18 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
     appsTable_->sortByColumn(ProcessModel::Cpu, Qt::DescendingOrder);
     bgTable_->sortByColumn(ProcessModel::Cpu, Qt::DescendingOrder);
 
-    // Shortcuts
-    auto *delShortcut = new QShortcut(QKeySequence::Delete, this);
-    connect(delShortcut, &QShortcut::activated, this, [this]{ terminateSelectedProcess(); });
+    // Process termination actions
+    auto *actQuit = new QAction(tr("Quit Process"), this);
+    actQuit->setShortcut(QKeySequence::Delete);
+    addAction(actQuit);
+    connect(actQuit, &QAction::triggered, this, [this]{ onTerminate(false); });
 
+    auto *actForceQuit = new QAction(tr("Force Quit Process"), this);
+    actForceQuit->setShortcut(QKeySequence(Qt::SHIFT | Qt::Key_Delete));
+    addAction(actForceQuit);
+    connect(actForceQuit, &QAction::triggered, this, [this]{ onTerminate(true); });
+
+    // Refresh shortcut
     auto *refreshShortcut = new QShortcut(QKeySequence(Qt::Key_R), this);
     connect(refreshShortcut, &QShortcut::activated, this, [this]{
         if (model_) model_->bypassNextSmoothing();
@@ -314,51 +318,102 @@ void MainWindow::onProcessesReady(const QVector<ProcessInfo> &list)
     model_->setProcesses(list);
 }
 
-qint64 MainWindow::selectedPid() const
+void MainWindow::onTerminate(bool force)
 {
-    // Use the table that currently has focus; fall back to appsTable_
-    const QTableView* tv = nullptr;
-    if (appsTable_ && appsTable_->hasFocus()) tv = appsTable_;
-    else if (bgTable_ && bgTable_->hasFocus()) tv = bgTable_;
-    else tv = appsTable_;
+    auto resolveView = [this]() -> QTableView* {
+        QWidget* fw = QApplication::focusWidget();
+        while (fw && !qobject_cast<QTableView*>(fw))
+            fw = fw->parentWidget();
+        if (auto* focused = qobject_cast<QTableView*>(fw)) {
+            if (focused == appsTable_ || focused == bgTable_)
+                return focused;
+        }
+        if (appsTable_ && appsTable_->selectionModel() && !appsTable_->selectionModel()->selectedRows().isEmpty())
+            return appsTable_;
+        if (bgTable_ && bgTable_->selectionModel() && !bgTable_->selectionModel()->selectedRows().isEmpty())
+            return bgTable_;
+        return appsTable_ ? appsTable_ : bgTable_;
+    };
 
-    if (!tv || !tv->model()) return -1;
-
-    const auto sel = tv->selectionModel()->selectedRows();
-    if (sel.isEmpty()) return -1;
-
-    const QModelIndex proxyIdx = sel.first();
-    const QSortFilterProxyModel* proxy = qobject_cast<const QSortFilterProxyModel*>(tv->model());
-    const QModelIndex srcIdx = proxy ? proxy->mapToSource(proxyIdx) : proxyIdx;
-    if (!srcIdx.isValid()) return -1;
-
-    return model_ ? model_->pidAt(srcIdx.row()) : -1;
-}
-
-void MainWindow::terminateSelectedProcess()
-{
-    const qint64 pid = selectedPid();
-    if (pid <= 0)
-        return;
-
-#if defined(Q_OS_UNIX)
-    if (::kill(static_cast<pid_t>(pid), SIGTERM) != 0) {
-        const QString err = QString::fromLocal8Bit(std::strerror(errno));
-        QMessageBox::warning(this, tr("Terminate failed"),
-                             tr("Could not terminate PID %1: %2").arg(pid).arg(err));
+    QTableView* view = resolveView();
+    if (!view || !view->selectionModel()) {
+        QMessageBox::information(this, tr("No selection"),
+                                 tr("Select one or more processes, then press Delete."));
         return;
     }
-#else
-    QString err;
-    if (!collector_->terminateWithTimeout(pid, 1500, &err)) {
-        QMessageBox::warning(this, tr("Terminate failed"),
-                             tr("Could not terminate PID %1: %2").arg(pid).arg(err));
+
+    QModelIndexList selected = view->selectionModel()->selectedRows();
+    if (selected.isEmpty()) {
+        const QModelIndex currentSel = view->selectionModel()->currentIndex();
+        if (currentSel.isValid())
+            selected << currentSel;
+        else if (view->currentIndex().isValid())
+            selected << view->currentIndex();
+    }
+    if (selected.isEmpty()) {
+        QMessageBox::information(this, tr("No selection"),
+                                 tr("Select one or more processes, then press Delete."));
         return;
     }
-#endif
 
-    QMessageBox::information(this, tr("Terminate sent"),
-                             tr("Sent SIGTERM to PID %1").arg(pid));
+    QVector<qint64> pids;
+    pids.reserve(selected.size());
+    ProcessModel* processModel = nullptr;
+
+    for (const QModelIndex& idx : selected) {
+        QModelIndex mapped = idx;
+        QAbstractItemModel* current = view->model();
+        while (auto* proxy = qobject_cast<QSortFilterProxyModel*>(current)) {
+            mapped = proxy->mapToSource(mapped);
+            current = proxy->sourceModel();
+        }
+        processModel = qobject_cast<ProcessModel*>(current);
+        if (!processModel)
+            continue;
+        qint64 pid = processModel->data(mapped, ProcessModel::PidRole).toLongLong();
+        if (!pid) {
+            QModelIndex pidIdx = processModel->index(mapped.row(), ProcessModel::PID);
+            pid = processModel->data(pidIdx, Qt::DisplayRole).toLongLong();
+        }
+        if (pid)
+            pids.append(pid);
+    }
+
+    if (!processModel || pids.isEmpty()) {
+        QMessageBox::warning(this, tr("No PID"),
+                             tr("Could not determine PID(s) from the selection."));
+        return;
+    }
+
+    if (force) {
+        const auto answer = QMessageBox::question(this, tr("Force Quit"),
+                            tr("Force quit %1 process(es)? This may cause data loss.").arg(pids.size()));
+        if (answer != QMessageBox::Yes)
+            return;
+    }
+
+    QStringList failures;
+    int successCount = 0;
+    for (qint64 pid : std::as_const(pids)) {
+        if (!collector_ || !collector_->terminateProcess(pid, force)) {
+            const QString err = collector_ ? collector_->lastError() : QString();
+            failures << tr("PID %1: %2").arg(pid).arg(err.isEmpty() ? tr("Unknown error") : err);
+        } else {
+            ++successCount;
+        }
+    }
+
+    if (successCount > 0) {
+        if (model_) model_->bypassNextSmoothing();
+        if (collector_) collector_->requestImmediateSample();
+        QMessageBox::information(this, tr("Terminate sent"),
+                                 tr("Sent signal to %1 process(es).").arg(successCount));
+    }
+
+    if (!failures.isEmpty()) {
+        QMessageBox::warning(this, tr("Terminate failed"),
+                             failures.join('\n'));
+    }
 }
 
 void MainWindow::onTableContextMenu(const QPoint &pos)
@@ -368,22 +423,11 @@ void MainWindow::onTableContextMenu(const QPoint &pos)
     if (!tv) return;
 
     QMenu menu(this);
-    QAction *terminate = menu.addAction("Terminate Process");
-    connect(terminate, &QAction::triggered, this, &MainWindow::onTerminateSelected);
+    QAction *terminate = menu.addAction(tr("Quit Process"));
+    connect(terminate, &QAction::triggered, this, [this]{ onTerminate(false); });
+    QAction *forceQuit = menu.addAction(tr("Force Quit Process"));
+    connect(forceQuit, &QAction::triggered, this, [this]{ onTerminate(true); });
     menu.exec(tv->viewport()->mapToGlobal(pos));
-}
-
-void MainWindow::onTerminateSelected()
-{
-    const qint64 pid = selectedPid();
-    if (pid < 0) return;
-
-    const auto ret = QMessageBox::question(
-        this, "Confirm Termination",
-        QString("Send SIGTERM to PID %1? (Graceful attempt)").arg(pid),
-        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
-    if (ret != QMessageBox::Yes) return;
-    terminateSelectedProcess();
 }
 
 void MainWindow::buildMenus()

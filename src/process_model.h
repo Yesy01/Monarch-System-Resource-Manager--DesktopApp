@@ -10,7 +10,11 @@ class ProcessModel : public QAbstractTableModel {
     Q_OBJECT
 public:
     enum Col { Name=0, PID, Cpu, Mem, DiskRead, DiskWrite, Net, State, COUNT };
-    enum Roles { SortRole = Qt::UserRole, IsAppRole = Qt::UserRole + 1 };
+    enum Roles {
+        SortRole = Qt::UserRole,
+        PidRole,
+        IsAppRole
+    };
 
     explicit ProcessModel(QObject* parent=nullptr);
 
@@ -27,14 +31,6 @@ public:
     qint64 pidAt(int row) const;
 
 private:
-    static bool isLikelyApp(const QString& name) {
-        const QString n = name.toLower();
-        // crude but effective split
-        if (n.endsWith("d")) return false; // daemons: launchservicesd, configd, etc.
-        if (n.contains("daemon") || n.contains("agent") || n.contains("helper")) return false;
-        return true;
-    }
-
     QVector<ProcessInfo> processes_;
     QHash<qint64, double> lastCpu_;
 #if defined(Q_OS_MAC)

@@ -11,9 +11,30 @@
 #include <algorithm>
 #include <vector>
 #include <utility>
-#include <signal.h>
 #include <errno.h>
 #include <cstring>
+#if defined(Q_OS_UNIX)
+#  include <signal.h>
+#endif
+#if defined(Q_OS_WIN)
+#  include <windows.h>
+#  include <QString>
+static QString formatWinErr(DWORD e)
+{
+    LPWSTR buf = nullptr;
+    const DWORD flags = FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
+                        FORMAT_MESSAGE_IGNORE_INSERTS;
+    DWORD len = FormatMessageW(flags, nullptr, e, 0, reinterpret_cast<LPWSTR>(&buf), 0, nullptr);
+    QString out;
+    if (len && buf)
+        out = QString::fromWCharArray(buf).trimmed();
+    if (buf)
+        LocalFree(buf);
+    if (out.isEmpty())
+        out = QStringLiteral("Unknown error (%1)").arg(static_cast<unsigned long>(e));
+    return out;
+}
+#endif
 
 #if defined(Q_OS_MAC)
   #include <sys/sysctl.h>
@@ -605,29 +626,30 @@ QVector<ProcessInfo> PlatformAdapter::listProcesses() const
 // ---------------- terminate / exists ----------------
 bool PlatformAdapter::terminateProcess(qint64 pid, bool force)
 {
-#if defined(Q_OS_MAC) || defined(Q_OS_LINUX)
+    lastError_.clear();
+#if defined(Q_OS_UNIX)
     const int sig = force ? SIGKILL : SIGTERM;
-    if (::kill((pid_t)pid, sig) == 0) {
-        lastError_.clear();
+    if (::kill(static_cast<pid_t>(pid), sig) == 0)
         return true;
-    }
     lastError_ = QString::fromLocal8Bit(strerror(errno));
     return false;
 #elif defined(Q_OS_WIN)
-    QProcess p;
-    if (force) p.start("taskkill", {"/PID", QString::number(pid), "/T", "/F"});
-    else       p.start("taskkill", {"/PID", QString::number(pid)});
-    p.waitForFinished(3000);
-    const bool ok = (p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0);
-    if (!ok) {
-        const QString err = QString::fromLocal8Bit(p.readAllStandardError()).trimmed();
-        lastError_ = err.isEmpty() ? QStringLiteral("taskkill failed") : err;
-    } else {
-        lastError_.clear();
+    HANDLE h = OpenProcess(PROCESS_TERMINATE, FALSE, static_cast<DWORD>(pid));
+    if (!h) {
+        lastError_ = formatWinErr(GetLastError());
+        return false;
     }
+    BOOL ok = TerminateProcess(h, 1);
+    if (!ok)
+        lastError_ = formatWinErr(GetLastError());
+    CloseHandle(h);
+    Q_UNUSED(force);
     return ok;
 #else
-    Q_UNUSED(pid); Q_UNUSED(force); return false;
+    Q_UNUSED(pid);
+    Q_UNUSED(force);
+    lastError_ = QStringLiteral("Terminate not supported on this platform");
+    return false;
 #endif
 }
 

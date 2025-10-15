@@ -19,6 +19,7 @@ public:
     bool loggingEnabled() const;
     void setInterval(int ms);
     int interval() const;
+    QString lastError() const;
 
 public Q_SLOTS:
     void requestImmediateSample();

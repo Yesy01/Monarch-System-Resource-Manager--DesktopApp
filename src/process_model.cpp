@@ -90,6 +90,7 @@ QHash<int, QByteArray> ProcessModel::roleNames() const
 {
     QHash<int, QByteArray> r;
     r[SortRole] = "sortRole";
+    r[PidRole] = "pid";
     r[IsAppRole] = "isApp";
     return r;
 }
@@ -103,9 +104,13 @@ QVariant ProcessModel::data(const QModelIndex &index, int role) const
     const int col = index.column();
 
     // user roles for proxies/sorting
+    if (role == PidRole)
+    {
+        return static_cast<qint64>(p.pid);
+    }
     if (role == IsAppRole)
     {
-        return isLikelyApp(p.name);
+        return p.isApp;
     }
     if (role == SortRole)
     {

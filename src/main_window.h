@@ -36,16 +36,14 @@ private Q_SLOTS:
     void onMetricsReady(const SystemMetrics &m);
     void onProcessesReady(const QVector<ProcessInfo> &list);
     void onTableContextMenu(const QPoint &pos);
-    void onTerminateSelected();
+    void onTerminate(bool force = false);
     void changeRefreshInterval();
 
 private:
-    qint64 selectedPid() const;
     void applyTheme(Theme t, bool persist = false);
     void selectThemeAction(Theme t);
     void buildMenus();
     void buildThemeMenu(QMenu *viewMenu);
-    void terminateSelectedProcess();
 
     QTabWidget *tabs_{};
     QWidget *processesTab_{};

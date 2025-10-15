@@ -66,6 +66,11 @@ bool Collector::loggingEnabled() const
     return logger_.isEnabled();
 }
 
+QString Collector::lastError() const
+{
+    return adapter_.lastError();
+}
+
 void Collector::setInterval(int ms)
 {
     const bool running = timer_.isActive();
