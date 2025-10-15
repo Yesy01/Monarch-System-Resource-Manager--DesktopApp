@@ -1,0 +1,5 @@
+/Users/yesie/Documents/Documents - Yesirat’s MacBook Air/repos/DPCS/monarch/build_app/CMakeFiles/monarch.dir
+/Users/yesie/Documents/Documents - Yesirat’s MacBook Air/repos/DPCS/monarch/build_app/CMakeFiles/edit_cache.dir
+/Users/yesie/Documents/Documents - Yesirat’s MacBook Air/repos/DPCS/monarch/build_app/CMakeFiles/rebuild_cache.dir
+/Users/yesie/Documents/Documents - Yesirat’s MacBook Air/repos/DPCS/monarch/build_app/CMakeFiles/monarch_autogen_timestamp_deps.dir
+/Users/yesie/Documents/Documents - Yesirat’s MacBook Air/repos/DPCS/monarch/build_app/CMakeFiles/monarch_autogen.dir

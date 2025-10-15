@@ -1,0 +1,3 @@
+# Hashes of file build rules.
+cfc30bd7303967296c99a39649037db6 CMakeFiles/monarch_autogen
+351c26f7d6e13635863f806215a09e06 monarch_autogen/timestamp
