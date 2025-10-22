@@ -27,7 +27,6 @@ set(SRC
 
 # add_executable(monarch ${SRC})
 add_executable(monarch MACOSX_BUNDLE ${SRC})
-
 target_link_libraries(monarch PRIVATE Qt6::Core Qt6::Widgets Qt6::Charts)
 target_compile_definitions(monarch PRIVATE QT_NO_KEYWORDS)
 
