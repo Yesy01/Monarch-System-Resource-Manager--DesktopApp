@@ -25,7 +25,8 @@ set(SRC
   src/net_view.cpp src/net_view.h
 )
 
-add_executable(monarch ${SRC})
+# add_executable(monarch ${SRC})
+add_executable(monarch MACOSX_BUNDLE ${SRC})
 target_link_libraries(monarch PRIVATE Qt6::Core Qt6::Widgets Qt6::Charts)
 target_compile_definitions(monarch PRIVATE QT_NO_KEYWORDS)
 
@@ -34,4 +35,11 @@ set_target_properties(monarch PROPERTIES MACOSX_BUNDLE FALSE)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|AppleClang|GNU")
   target_compile_options(monarch PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+option(ENABLE_TESTS "Build unit tests" ON)
+
+if(ENABLE_TESTS AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+  enable_testing()
+  add_subdirectory(tests)
 endif()

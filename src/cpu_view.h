@@ -1,13 +1,17 @@
 #pragma once
-#include <QWidget>
-#include <QVBoxLayout>
 
-// Qt Charts headers
-#include <QtCharts/QChart>
-#include <QtCharts/QChartView>
-#include <QtCharts/QLineSeries>
-#include <QtCharts/QValueAxis>
+#include <QWidget>
+#include <QTableView>
+#include <QStandardItemModel>
+#include <QPalette>
+
 #include "platform_adapter.h"
+
+class QChart;
+class QLineSeries;
+class QValueAxis;
+class QChartView;
+class QAreaSeries;
 
 class CpuView : public QWidget
 {
@@ -15,12 +19,19 @@ class CpuView : public QWidget
 public:
     explicit CpuView(QWidget *parent = nullptr);
     void updateFrom(const SystemMetrics &m);
+    void retint(const QPalette &pal);
+    QChartView* chartView() const { return view_; }
 
 private:
+    QChart      *chart_{};
+    QChartView  *view_{};
     QLineSeries *series_{};
-    QChart *chart_{};
-    QValueAxis *xAxis_{};
-    QValueAxis *yAxis_{};
-    int x_ = 0;
-    const int maxPoints_ = 300; // ~5min at 1Hz
+    QAreaSeries *area_{};
+    QValueAxis  *x_{};
+    QValueAxis  *y_{};
+    int    xval_{0};
+    const int maxPoints_{300};
+
+    QTableView          *table_{};
+    QStandardItemModel  *model_{};
 };
