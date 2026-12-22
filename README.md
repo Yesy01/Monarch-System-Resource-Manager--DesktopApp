@@ -1,35 +1,39 @@
-# Monarch  – System Resource Manager
+# Monarch – System Resource Manager
 
-Monarch is a lightweight, cross‑platform system resource monitor built with **C++17** and **Qt6**. It visualizes real‑time CPU, memory, disk, and network activity, and offers a simple process viewer/manager. The project is designed to be educational and hackable—clean CMake, clear modules, and minimal external deps.
+Monarch is a C++17 and Qt 6 desktop monitor for macOS. It shows CPU, memory, disk and network activity alongside the processes running on your machine.
 
-## Run the App (Executable)
+Sarthak Rathi and I built Monarch for a course project. I worked on the performance charts, process controls, macOS network metrics and Qt tests.
 
-A prebuilt executable can be found in the repository. Launch it directly (double‑click or run from a terminal). The file path to the executable can be found upin cloning the repository: 
-- Commonly `../monarch/build/monarch`
+[Project report](Final_project_report_Monarch.pdf) · [v1.0.0 release](https://github.com/Yesy01/Monarch-System-Resource-Manager--DesktopApp/releases/tag/Monarch_Release_v1.0.0)
 
-## Edit / Build from Source (Developers)
+The release contains a standalone executable. To build the macOS app bundle against your installed Qt libraries, follow the steps below.
 
-**Prerequisites:** Git, CMake ≥ 3.20, a C++17 compiler, Qt6 (Core, Widgets, Charts).
+## Build and run on macOS
 
-**macOS (Homebrew):**
+Use a C++17 compiler, CMake 3.21 or later and Qt 6.5 or later with Core, Widgets, Charts and Test. With Homebrew and the Xcode command line tools installed, run
+
 ```bash
 brew install qt cmake
-git clone <repos-Url> monarch && cd monarch
+git clone https://github.com/Yesy01/Monarch-System-Resource-Manager--DesktopApp.git monarch
+cd monarch
 cmake -S . -B build -DCMAKE_PREFIX_PATH="$(brew --prefix qt)"
-cmake --build build -j
-./build/monarch
+cmake --build build -j 4
+open build/monarch.app
 ```
 
-**Ubuntu/Debian:**
+In Qt Creator, open `CMakeLists.txt` and select a macOS Qt kit.
+
+The repository includes a Linux adapter, but the current CMake target does not compile that file. Linux support is unverified.
+
+## Tests
+
+The default build enables `ENABLE_TESTS`. Run the CPU usage and exponential moving average tests from the repository root.
+
 ```bash
-sudo apt update && sudo apt install -y build-essential cmake qt6-base-dev qt6-charts-dev
-git clone <repo-url> monarch && cd monarch
-cmake -S . -B build
-cmake --build build -j
-./build/monarch
+./build/tests/test_cpu_math
 ```
 
-Qt Creator: *File → Open…* the project’s `CMakeLists.txt`, then Build/Run.
+CTest registers this executable as `cpu_math`. Its current command passes `-platform offscreen`, which the app-less Qt test runner rejects with Qt 6.9.3. Running the executable directly avoids that argument.
 
 ## Features
 - Per‑core CPU usage charts
@@ -38,10 +42,3 @@ Qt Creator: *File → Open…* the project’s `CMakeLists.txt`, then Build/Run.
 - Process viewer (Applications/Background), search & sort
 - Terminate and refresh actions
 - Themes: System/Light/Dark
-- Clean CMake + Qt6, macOS primary, Linux supported
-
-## License & Support
-License: MIT (or project license). Issues and questions via repository Issues.
-
-## Documentation
-See the full report: `Monarch_Documentation.pdf`

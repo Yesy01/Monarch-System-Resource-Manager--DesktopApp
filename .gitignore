@@ -1,3 +1,9 @@
 /build/
 Monarch.app
 *.dmg
+
+/build_app/
+/Testing/
+/CMakeLists.txt.user*
+/metrics.csv
+/monarch
